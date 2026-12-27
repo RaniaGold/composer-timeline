@@ -1565,7 +1565,7 @@ $('ownF').addEventListener('submit',function(e){
 var SUGGEST_URL='';var W3KEY='0ec6be75-94e7-46f3-8941-0f8f9ed4dfdd';
 $('sugF').addEventListener('submit',function(e){
   e.preventDefault();
-  var ty=$('sugTy'),t=['Request: '+ty.options[ty.selectedIndex].text,'Name: '+$('sugNi').value.trim(),'Years: '+$('sugYi').value.trim(),'Details: '+$('sugWi').value.trim()].join('\n');
+  var t=$('sugWi').value.trim();
   var box=$('sugTxt');box.value=t;$('sugOut').hidden=false;
   if(W3KEY){box.style.display='none';var nt=$('sugNote');nt.textContent=LANG==='el'?'Αποστολή…':'Sending…';
     fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3KEY,subject:'Composer Timeline suggestion',message:t})})
