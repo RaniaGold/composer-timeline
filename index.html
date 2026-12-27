@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Composer Timeline Clear</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans:wght@400;500;600&family=Noto+Sans+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&family=Patrick+Hand&family=Nunito:wght@400;600;700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:wght@400;600&family=Baloo+2:wght@500;600;700&family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap">
+<style>
+/* Layout: one long line (vertical or horizontal) with a few major events hanging off it. Each era has its own soft colour band and a large soft era name that follows the scroll. Up to six composers can be compared: each lifespan lights up in its own colour in a lane beside the line. Details and lists live in a side panel on the right. */
+:root{
+  --bg:#ECEFED; --panel:#F6F8F7; --fg:#13201E; --muted:#51615B; --rule:#C3CDC8;
+  --comp:#0D6A65; --event:#8A3560;
+  --pinc:#C2185B;--s1:#0D6A65; --s2:#B04A06; --s3:#5E4BC9; --s4:#B8326F; --s5:#4F7A0E; --s6:#1F6FB8; --s7:#8A6A00; --s8:#7A4B33;
+  --e0:hsl(262 28% 91%); --e1:hsl(340 34% 91%); --e2:hsl(36 52% 89%); --e3:hsl(85 32% 88%); --e4:hsl(150 30% 88%); --e5:hsl(195 38% 88%); --e6:hsl(230 36% 91%);
+  --display:'Cormorant Garamond','EB Garamond',Georgia,serif;
+  --body:'Hanken Grotesk','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono','Noto Sans Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1416; --panel:#162023; --fg:#E3ECE9; --muted:#93A59F; --rule:#2F4147;
+    --comp:#4EC5BB; --event:#E38FB5;
+    --pinc:#FF7AA8; --s1:#4EC5BB; --s2:#F0985A; --s3:#A99BFF; --s4:#F28FB8; --s5:#A8D05A; --s6:#6FB4F2; --s7:#E3C25A; --s8:#D9A47E;
+    --e0:hsl(262 24% 15%); --e1:hsl(340 24% 15%); --e2:hsl(36 30% 14%); --e3:hsl(85 20% 13%); --e4:hsl(150 22% 13%); --e5:hsl(195 28% 14%); --e6:hsl(230 26% 16%);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1416; --panel:#162023; --fg:#E3ECE9; --muted:#93A59F; --rule:#2F4147;
+  --comp:#4EC5BB; --event:#E38FB5;
+  --pinc:#FF7AA8; --s1:#4EC5BB; --s2:#F0985A; --s3:#A99BFF; --s4:#F28FB8; --s5:#A8D05A; --s6:#6FB4F2; --s7:#E3C25A; --s8:#D9A47E;
+  --e0:hsl(262 24% 15%); --e1:hsl(340 24% 15%); --e2:hsl(36 30% 14%); --e3:hsl(85 20% 13%); --e4:hsl(150 22% 13%); --e5:hsl(195 28% 14%); --e6:hsl(230 26% 16%);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);margin:0}
+.wrap{padding-inline:clamp(16px,4vw,40px)}
+.hd{padding-block:28px 18px;display:flex;flex-direction:column;gap:12px}
+.kick{margin:0;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font:600 clamp(2.4rem,7vw,4rem)/.95 var(--display);letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:italic;font-weight:500;color:var(--comp)}
+.lede{margin:0;max-width:62ch;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grp{display:flex;gap:6px}
+button,input{font:500 13px/1.2 var(--body);color:var(--fg)}
+.ctl button,.ctl input{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:8px 11px}
+.ctl button{cursor:pointer}
+.ctl button:hover{border-color:var(--muted)}
+.grp button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.srch{flex:1 1 240px;max-width:380px}
+.srch input{width:100%}
+.zoom{align-items:center}
+.ctl .zoom input{width:130px;padding:0;border:0;background:transparent;accent-color:var(--comp)}
+.eras button{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 9px}
+.eras button[aria-current="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.eras button[aria-pressed="true"]{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.eras .lab{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.sub{margin:-4px 0 0;font:italic 500 clamp(1.15rem,3.4vw,1.7rem)/1.1 var(--display);color:var(--muted)}
+.barhead{display:inline-flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:8px 13px;cursor:pointer;font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
+.barera{color:var(--muted)}
+.barbody{display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px}
+#ctlSlot{padding-bottom:14px}
+#sent{height:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);height:0;z-index:40;pointer-events:none}
+.barin{position:absolute;left:0;right:0;top:8px}
+.barhead,.barov{pointer-events:auto}
+.barhead{display:none;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.bar.on .barhead{display:inline-flex}
+.barov{margin-top:8px}
+.barov[hidden]{display:none}
+.barov .barbody{max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);overflow-y:auto;box-shadow:0 12px 28px rgba(0,0,0,.22)}
+.hint{margin:0;font:400 12px/1.4 var(--mono);color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible,input:focus-visible,a:focus-visible,.vp:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+.vp{overflow-x:auto;overflow-y:hidden;border-block:1px solid var(--rule);position:relative;background:var(--bg);touch-action:pan-y}
+.vp.v{overflow:visible}
+.vp.drag{user-select:none}
+.cv{position:relative}
+.gbg{position:absolute;pointer-events:none}
+.bnd{position:absolute;pointer-events:none;z-index:1;border:0 dashed color-mix(in srgb,var(--fg) 38%,transparent)}
+.bnd.v{height:0;border-top-width:1px}
+.bnd.h{width:0;border-left-width:1px}
+.bnotch{position:absolute;background:var(--fg);border-radius:1px;pointer-events:none;z-index:2}
+.bnotch.v{width:26px;height:3px}
+.bnotch.h{width:3px;height:26px}
+.blab{position:absolute;z-index:1;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.eralab{position:absolute;font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.eralab.v{writing-mode:vertical-rl}
+.wm{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:0}
+.wmin{position:sticky;display:flex;flex-direction:column;justify-content:center;gap:4px;pointer-events:none}
+.wm.v .wmin{height:100vh;height:100dvh}
+.wmk,.wmt,.wmd{transition:opacity .35s ease}
+.wmin.fade .wmk,.wmin.fade .wmt,.wmin.fade .wmd{opacity:0}
+.wmk{font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:color-mix(in srgb,var(--fg) 34%,transparent)}
+.wmt{font:italic 500 clamp(3.2rem,12vw,8.5rem)/.95 var(--display);letter-spacing:-.01em;color:color-mix(in srgb,var(--fg) 13%,transparent)}
+.wmd{font:500 13px/1 var(--mono);letter-spacing:.1em;color:color-mix(in srgb,var(--fg) 30%,transparent);font-variant-numeric:tabular-nums}
+.rule{position:absolute;border-color:var(--rule);border-style:solid;border-width:0;opacity:.55;pointer-events:none}
+.rule.c{opacity:1}
+.tick{position:absolute;font:400 11px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.tick.c{color:var(--fg);font-weight:500}
+.axis{position:absolute;background:var(--fg);opacity:.85;pointer-events:none}
+.hit{position:absolute;z-index:1;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.vp,.vp *{-webkit-tap-highlight-color:transparent}
+.vp ::selection{background:transparent}
+
+.cur{position:absolute;pointer-events:none;z-index:1}
+.curyr{position:absolute;padding:4px 9px;border-radius:999px;background:var(--fg);color:var(--bg);font:500 12px/1 var(--mono);font-variant-numeric:tabular-nums;pointer-events:none;z-index:4}
+.lifebar{position:absolute;background:var(--sc);border-radius:3px;box-shadow:0 0 12px color-mix(in srgb,var(--sc) 65%,transparent);pointer-events:none;z-index:3}
+.ll{display:block;font:500 10px/14px var(--mono);color:var(--bg);white-space:nowrap;padding:0 5px}
+.ll.out{position:absolute;left:100%;top:0;color:var(--fg);padding:0 0 0 6px}
+.ll.v{writing-mode:vertical-rl;line-height:14px;padding:5px 0}
+
+.sheet{position:fixed;z-index:30;right:12px;top:calc(12px + var(--bt,0px));max-height:calc(100vh - 24px - var(--bt,0px));max-height:calc(100dvh - 24px - var(--bt,0px));display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);overflow:hidden}
+.sheet[hidden]{display:none}
+.sheet>.px{position:absolute;top:8px;right:8px;margin:0;z-index:3;width:30px;height:30px;padding:0;display:grid;place-items:center;font-size:19px;line-height:1;border:1px solid var(--rule);border-radius:50%;background:var(--bg);color:var(--fg);cursor:pointer}
+.sheet>.px:hover{border-color:var(--muted)}
+.sbody{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;flex:1 1 auto}
+.box{min-height:168px;padding-right:34px;flex:none}
+.sheet.solo .box{min-height:0}
+.dethint{margin:0;font-size:13px;color:var(--muted)}
+.shlist{display:flex;flex-direction:column;flex:none}
+.shlist[hidden]{display:none}
+.lh{display:flex;align-items:center;gap:8px;font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.lh b{color:var(--fg);font-weight:500}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:5px}
+.lgh{grid-column:1/-1;padding-top:8px;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.chip{--sc:var(--muted);display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;padding:6px 8px;border:0;border-left:3px solid var(--sc);background:color-mix(in srgb,var(--fg) 6%,transparent);text-align:left;cursor:pointer;font-size:12.5px;animation:light .22s ease-out}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip small{font:400 10px/1 var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip:hover{background:color-mix(in srgb,var(--fg) 13%,transparent)}
+.chip.sel{background:var(--sc);color:var(--bg)}
+.chip.sel small{color:inherit;opacity:.85}
+@keyframes light{from{opacity:.2;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+.cmp{flex:none;border-top:1px solid var(--rule);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.cmp[hidden]{display:none}
+.cmph{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 11px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.lnk{white-space:nowrap;border:0;background:transparent;padding:2px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;color:var(--muted);cursor:pointer}
+.lnk:hover{color:var(--fg)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:flex;align-items:center;border:1px solid var(--sc);border-radius:999px;background:color-mix(in srgb,var(--sc) 14%,transparent);max-width:100%}
+.pn{display:flex;align-items:center;gap:7px;min-width:0;border:0;background:transparent;padding:5px 4px 5px 10px;cursor:pointer;font-size:12.5px;text-align:left}
+.pn::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--sc)}
+.pn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn small{font:400 10px/1 var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.px2{flex:none;border:0;background:transparent;padding:3px 10px 3px 4px;font-size:17px;line-height:1;color:var(--muted);cursor:pointer}
+.px2:hover{color:var(--fg)}
+.cmpnote{margin:0;font-size:12px;color:var(--muted)}
+.cmpnote:empty{display:none}
+.cmpnote.warn{color:var(--fg);font-weight:600}
+.cmpbtn{position:fixed;right:12px;bottom:12px;z-index:29;display:flex;align-items:center;gap:6px;padding:10px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--panel);color:var(--fg);box-shadow:0 8px 20px rgba(0,0,0,.2);cursor:pointer;font:500 13px/1 var(--body)}
+.cmpbtn[hidden]{display:none}
+.cmpbtn .dot{width:10px;height:10px;border-radius:50%}
+.cmpbtn .dot+.dot{margin-left:-2px}
+
+.evdot{position:absolute;left:-5px;top:-5px;width:9px;height:9px;background:var(--event);border-radius:1px;z-index:2}
+.evst{position:absolute;height:0;border-top:1px solid var(--event);z-index:2}
+.evsv{position:absolute;width:0;border-left:1px solid var(--event);z-index:2}
+.evw{position:absolute;width:0;border-left:1px solid var(--event);z-index:2}
+.evl{position:absolute;left:-1px;height:20px;padding:0 8px;border:0;border-left:2px solid var(--event);background:transparent;white-space:nowrap;font-size:12px;cursor:pointer;color:var(--fg);z-index:2}
+.evl.v{overflow:hidden;text-overflow:ellipsis}
+.evl.pin{border-left:4px solid var(--pinc);font-weight:800;font-size:14px;color:var(--pinc);background:color-mix(in srgb,var(--pinc) 16%,transparent);border-radius:0 6px 6px 0;box-shadow:0 0 14px color-mix(in srgb,var(--pinc) 70%,transparent);z-index:4}
+.evdot.pin{background:var(--pinc);width:12px;height:12px;margin:-2px;box-shadow:0 0 0 4px color-mix(in srgb,var(--pinc) 35%,transparent),0 0 16px var(--pinc)}
+.evl.pin.new{animation:pinpop 1.6s ease-out 2}
+@keyframes pinpop{0%,100%{box-shadow:0 0 14px color-mix(in srgb,var(--pinc) 70%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pinc) 45%,transparent),0 0 28px var(--pinc)}}
+.pinbox{display:none;margin-top:12px;padding:12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);max-width:560px}
+.pinbox.on{display:block}
+.pinrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pinbox input{background:var(--bg);color:var(--fg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;font:inherit}
+.pinbox input#pinY{width:84px}.pinbox input#pinT{flex:1;min-width:140px}
+.pinbox button{cursor:pointer;background:var(--panel);color:var(--fg);border:1px solid var(--rule);border-radius:6px;padding:8px 11px;font:inherit}
+.pinbox button.go{background:var(--fg);color:var(--bg)}
+.pinbox button[aria-pressed="true"]{border-color:var(--pinc);box-shadow:0 0 0 2px color-mix(in srgb,var(--pinc) 40%,transparent)}
+.pinnote{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.pinlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pinlist li{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--pinc);border-radius:999px;font-size:12px}
+.pinlist button{border:0;background:transparent;padding:0 4px;font-size:15px;line-height:1}
+.evl:hover,.evl.pulse{background:color-mix(in srgb,var(--event) 18%,transparent)}
+.pulse{animation:pulse 1.6s ease-out 1}
+@keyframes pulse{0%,60%{outline:2px solid var(--fg);outline-offset:3px}100%{outline:2px solid transparent;outline-offset:3px}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;outline:2px solid var(--fg);outline-offset:3px}.chip{animation:none}.wmk,.wmt,.wmd{transition:none}}
+
+.det{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px}
+.det[hidden]{display:none}
+.av{--sc:var(--comp);width:72px;height:72px;overflow:hidden;display:grid;place-items:center;font:600 22px/1 var(--display);border-radius:50%;background:color-mix(in srgb,var(--sc) 16%,transparent);color:var(--sc)}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.av.e{border-radius:8px;background:color-mix(in srgb,var(--event) 16%,transparent);color:var(--event);font:500 13px/1 var(--mono)}
+.cb{min-width:0}
+.kind{font:500 10px/1.2 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.det h2{margin:3px 0 2px;font:600 21px/1.1 var(--display);text-wrap:balance}
+.dates{font:400 12px/1.2 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.det p{grid-column:1/-1;margin:8px 0 6px;font-size:13.5px;line-height:1.45}
+.det a{grid-column:1/-1;justify-self:start;font-size:13px;font-weight:600;color:var(--comp);text-underline-offset:3px}
+.sug{display:flex;flex-direction:column;gap:10px;max-width:560px;padding-block:8px 20px}
+.sug h2{margin:0;font:600 24px/1.1 var(--display)}
+.sugp{margin:0;color:var(--muted)}
+.sugf{display:flex;flex-direction:column;gap:6px}
+.sugf label{font:500 12px/1.2 var(--mono);letter-spacing:.06em;color:var(--muted);margin-top:4px}
+.sugf input,.sugf textarea,.sugout textarea{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;width:100%;resize:vertical}
+.sugf button{align-self:flex-start;margin-top:6px;cursor:pointer;background:var(--fg);color:var(--bg);border:0;border-radius:6px;padding:9px 14px;font:500 13px/1.2 var(--body)}
+.sugnote{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.sugout a{font-weight:600;color:var(--comp)}
+.aboutbar{padding-block:8px 36px}
+.aboutbar a{font:500 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg);text-underline-offset:4px}
+/* Printed programme: plain text links, thin rules, no glow */
+.ctl{gap:8px 22px}
+.grp{gap:16px}
+.ctl button,.ctl .grp button{background:none;border:0;border-radius:0;padding:2px 0;box-shadow:none;color:var(--muted)}
+.ctl button:hover{color:var(--fg);text-decoration:underline;text-underline-offset:4px}
+.grp button[aria-pressed="true"],.eras button[aria-pressed="true"],.eras button[aria-current="true"]{border:0;box-shadow:none;color:var(--fg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.eras{gap:8px 18px}
+.ctl input{background:transparent;border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:6px 0}
+.barbody{background:var(--bg);border-width:1px 0;border-radius:0;padding:14px 0}
+.barhead{background:var(--bg);border:0;border-bottom:1px solid var(--fg);border-radius:0;box-shadow:none;padding:7px 12px 7px 0}
+.bar.on .barhead{box-shadow:none}
+.barov .barbody{box-shadow:none;padding-inline:0}
+.pinbox{background:transparent;border-width:1px 0;border-radius:0;padding:12px 0;max-width:none}
+.pinh{margin:10px 0 6px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pinbox input{background:transparent;border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:6px 0}
+.pinbox button{background:none;border:0;border-radius:0;padding:2px 0;color:var(--muted)}
+.pinbox button.go{background:none;color:var(--fg);text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.pinbox button[aria-pressed="true"]{box-shadow:none;color:var(--fg);text-decoration:underline}
+.pinlist li{border:0;border-bottom:1px solid var(--pinc);border-radius:0;padding:3px 4px 3px 0}
+.pinbox input#pinY,.pinbox input#ownB,.pinbox input#ownD{width:90px}
+.pinbox input#pinY,.pinbox input#pinT{flex:1 1 100%;width:100%}
+.pinbox input#ownN{flex:1;min-width:140px}
+.sres{display:flex;flex-direction:column;margin-top:2px}
+.sres[hidden]{display:none}
+.ctl .sres button{display:flex;justify-content:space-between;gap:12px;text-align:left;width:100%;padding:8px 0;border-bottom:1px solid var(--rule);color:var(--fg);font:inherit}
+.sres small{font:400 11px/1 var(--mono);color:var(--muted)}
+.lifebar{border-radius:0;box-shadow:none}
+.curyr{border-radius:0}
+.evl.pin{border-radius:0;box-shadow:none;background:none}
+.evdot.pin{box-shadow:none}
+.evl.pin.new{animation:none}
+.sheet{border-radius:0;box-shadow:none;border-color:var(--muted)}
+.sheet>.px{border:0;border-radius:0;background:none;width:30px}
+.pill{border-radius:0}
+.cmpbtn{border-radius:0;box-shadow:none;border-color:var(--muted)}
+.sugf input{background:transparent;border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:6px 0}
+.sugf textarea,.sugout textarea{background:transparent;border-radius:0}
+.sugf button{background:none;color:var(--fg);border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:2px 0}
+#shareOut{width:100%;font:inherit;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:6px 0}
+.fn{margin:0;padding-block:14px 4px;font-size:13px;color:var(--muted);max-width:70ch}
+.foot{margin:0;padding-block:14px 32px;font-size:12px;color:var(--muted);max-width:80ch}
+/* Style options: colours and fonts only. The page layout is unchanged. */
+:root[data-ds="blend"][data-ds="blend"]{color-scheme:dark;--bg:#6383B9;--panel:#4A6CA4;--fg:#FFFFFF;--muted:#E6EDF8;--rule:#9BB4DA;--comp:#F4F7FF;--event:#FFE29A;--pinc:#FF9EC4;--s1:#E471A1;--s2:#54B197;--s3:#E8884B;--s4:#9DADED;--s5:#CC8FE1;--s6:#60ACC0;--s7:#B89E4C;--s8:#DA7C9D;--r0:#E86262;--r1:#F29226;--r2:#D49A00;--r3:#47B372;--r4:#6DB0F0;--r5:#A8A8F4;--r6:#CA89EC;--k:26%;--display:'Fraunces',Georgia,serif;--body:'Jost',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;}
+:root[data-ds="night"][data-ds="night"]{color-scheme:dark;--bg:#3A3C43;--panel:#4A4C54;--fg:#FFFFFF;--muted:#D3D5DC;--rule:#6E717C;--comp:#FFD60A;--event:#00E5FF;--pinc:#FF5CA8;--s1:#FFD60A;--s2:#00E5FF;--s3:#7CFF6B;--s4:#FF9F1C;--s5:#C792FF;--s6:#FFFFFF;--s7:#FF6B6B;--s8:#5CE1E6;--r0:#FF6B6B;--r1:#FF9F1C;--r2:#FFD60A;--r3:#4ADE80;--r4:#38BDF8;--r5:#A78BFA;--r6:#F472B6;--k:12%;--e0:#745268;--e1:#746652;--e2:#746E52;--e3:#52745E;--e4:#526974;--e5:#5B5274;--e6:#745264;--display:'Atkinson Hyperlegible',Georgia,serif;--body:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'Atkinson Hyperlegible Mono',ui-monospace,Menlo,monospace;}
+::placeholder{color:var(--muted);opacity:1}
+#q::placeholder{opacity:.75}
+html[lang="el"] .wmt{font-size:clamp(2.783rem,calc(12vw - 6.67px),calc(8.5rem - 6.67px))}
+html[lang="el"] .eralab{font-size:8px;letter-spacing:.06em}
+html[lang="el"] .blab{font-size:8.5px;letter-spacing:.04em}
+@media (max-width:700px){html[lang="el"] .eralab{font-size:7px;letter-spacing:.02em}html[lang="el"] .blab{font-size:7.5px;letter-spacing:.01em}}
+[data-ds="blend"] h1 em{font-style:normal;font-weight:600;color:var(--fg)}
+[data-ds="chalk"] h1,[data-ds="chalk"] .det h2,[data-ds="chalk"] .sug h2,[data-ds="chalk"] .wmt{font-weight:400}
+[data-ds="play"] h1,[data-ds="play"] .det h2,[data-ds="play"] .sug h2{font-weight:700}
+[data-ds="play"] .wmt,[data-ds="chalk"] .wmt{font-style:normal}
+.eras button[aria-current="true"]{color:var(--fg);font-weight:700}
+.stl[hidden]{display:none}
+.stl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:14px}
+.stl .t{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stl button{font:600 13px/1.2 var(--body);color:var(--fg);background:transparent;border:1px solid var(--rule);padding:7px 11px;cursor:pointer}
+.stl button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.stl p{flex:1 1 100%;margin:0;font-size:13px;color:var(--muted)}
+/* Gatsby Mid-century: one continuous blue-to-rainbow ground, each era a tone of the same weight as the header blue */
+:root[data-ds="blend"][data-ds="blend"]{--hue0:262;--hue1:285;--hue2:320;--hue3:22;--hue4:58;--hue5:98;--hue6:150;--e0:#6383B9;--e1:oklch(0.608 0.0905 var(--hue1));--e2:oklch(0.608 0.0905 var(--hue2));--e3:oklch(0.608 0.0905 var(--hue3));--e4:oklch(0.608 0.0905 var(--hue4));--e5:oklch(0.608 0.0905 var(--hue5));--e6:oklch(0.608 0.0905 var(--hue6));--r0:oklch(0.93 0.07 var(--hue0));--r1:oklch(0.93 0.07 var(--hue1));--r2:oklch(0.93 0.07 var(--hue2));--r3:oklch(0.93 0.07 var(--hue3));--r4:oklch(0.93 0.07 var(--hue4));--r5:oklch(0.93 0.07 var(--hue5));--r6:oklch(0.93 0.07 var(--hue6));--event:#FFFFFF;--pinc:#FFD6F0;--comp:#FFFFFF;}
+:root[data-ds="blend"] .vp{border-color:transparent}
+:root[data-ds="blend"] .fn,:root[data-ds="blend"] .foot,:root[data-ds="blend"] .sug,:root[data-ds="blend"] .aboutbar{background:var(--e6);box-shadow:0 0 0 100vmax var(--e6);clip-path:inset(0 -100vmax)}
+:root[data-ds="blend"] .chip.sel{background:color-mix(in srgb,var(--sc) 50%,var(--panel));color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ll{color:var(--llc,var(--bg))}
+/* ===== Clear draft: accessibility, hierarchy and a calmer type system ===== */
+:root[data-ds="blend"][data-ds="blend"]{
+  --bg:#4470C4;--e0:#4470C4;--e1:#43368E;--e2:#9856A7;--e3:#90272D;--e4:#AF5E01;--e5:#5C5008;--e6:#1A8641;
+  --panel:#27407A;--fg:#FFFFFF;--muted:#F8FAFE;--rule:#C3D2EE;
+  --event:#FFFFFF;--pinc:#FFD6F0;--comp:#FFFFFF;
+}
+/* 1. No decorative era lettering; the era is named by a horizontal heading at its start */
+:root[data-ds="blend"] .wm,:root[data-ds="blend"] .eralab{display:none}
+:root[data-ds="blend"] .blab{font:600 12.5px/1.2 var(--body);letter-spacing:.01em;text-transform:none;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+:root[data-ds="blend"] .blab.eh{background:rgba(0,0,0,.30);border-radius:999px;padding:5px 11px;line-height:1.1;text-shadow:none;font-size:13px}
+:root[data-ds="blend"] .rule{opacity:.3}
+:root[data-ds="blend"] .rule.c{opacity:.5}
+:root[data-ds="blend"] .bnd{border-color:rgba(255,255,255,.55)}
+/* 2. Three type roles: serif title, sans for information, mono only for dates */
+:root[data-ds="blend"] :is(.kind,.pinh,.lh,.hint,.legend,.eras .lab,.eras button,.stl .t,.ll,.cmph,.lgh,.barhead,.aboutbar a,.sugf label,.pinnote,.barera){font-family:var(--body)}
+:root[data-ds="blend"] .sub{font-style:normal}
+:root[data-ds="blend"] h1{font-size:clamp(1.9rem,5.2vw,2.9rem)}
+:root[data-ds="blend"] .hint{font-size:13px;line-height:1.45}
+:root[data-ds="blend"] .ll{font-weight:600;font-size:11px}
+:root[data-ds="blend"] .evl{font-weight:500}
+/* 3. Composers are solid bars, events are outlined markers */
+:root[data-ds="blend"] .lifebar{box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+:root[data-ds="blend"] .evdot:not(.pin){width:11px;height:11px;margin:-1px 0 0 -1px;background:transparent;border:2px solid var(--event);border-radius:50%}
+:root[data-ds="blend"] .evst,:root[data-ds="blend"] .evsv,:root[data-ds="blend"] .evw,:root[data-ds="blend"] .evl{border-color:rgba(255,255,255,.8)}
+.legend{margin:0;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;color:var(--muted)}
+.legend .lgk{display:inline-flex;align-items:center;gap:7px;font:500 13px/1.2 var(--body);color:var(--fg);background:none;border:0;padding:2px 0}
+.legend button.lgk{cursor:pointer}
+.legend button.lgk[aria-pressed="false"]{opacity:.6;text-decoration:line-through}
+.legend .lgc{display:inline-block;width:22px;height:9px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+.legend .lge{display:inline-block;width:11px;height:11px;border:2px solid #fff;border-radius:50%}
+/* Help button */
+.helpwrap{position:relative}
+:root[data-ds="blend"] .ctl #helpBtn{width:30px;height:30px;padding:0;border:1.5px solid var(--fg);border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--body);color:var(--fg);text-decoration:none;cursor:pointer}
+:root[data-ds="blend"] .ctl #helpBtn:hover,:root[data-ds="blend"] .helpwrap.open #helpBtn{background:var(--fg);color:var(--panel);text-decoration:none}
+.helppop{display:none;position:absolute;right:0;top:100%;margin-top:10px;z-index:60;width:min(340px,calc(100vw - 32px));flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--rule);padding:14px 16px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.helppop::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+.helpwrap.open .helppop{display:flex}
+.helppop .hint,.helppop .legend{margin:0}
+/* One menu: Show and Jump to */
+.selrow{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.navmenu{position:relative}
+:root[data-ds="blend"] .ctl .navbtn{display:inline-flex;align-items:center;gap:10px;font:600 14px/1.2 var(--body);text-transform:none;letter-spacing:0;color:var(--fg);background:rgba(255,255,255,.12);border:1.5px solid var(--fg);border-radius:999px;padding:8px 14px 8px 16px;text-decoration:none;cursor:pointer}
+:root[data-ds="blend"] .ctl .navbtn:hover,:root[data-ds="blend"] .navmenu.open .navbtn{background:rgba(255,255,255,.24);text-decoration:none;color:var(--fg)}
+.navch{width:8px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg) translate(-2px,-2px);flex:none}
+.navmenu.open .navch{transform:rotate(-135deg) translate(-2px,-2px)}
+.navpop{display:none;position:absolute;left:0;top:100%;margin-top:8px;z-index:60;width:min(280px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow-y:auto;flex-direction:column;background:var(--panel);border:1px solid var(--rule);padding:8px 8px 10px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.navmenu.open .navpop{display:flex}
+.navh{margin:8px 8px 4px;font:600 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:root[data-ds="blend"] .ctl .navitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:500 14px/1.2 var(--body);text-transform:none;letter-spacing:0;color:var(--fg);background:none;border:0;border-radius:6px;padding:9px 10px;text-decoration:none;cursor:pointer}
+:root[data-ds="blend"] .ctl .navitem:hover{background:rgba(255,255,255,.16);text-decoration:none;color:var(--fg)}
+.navtick{width:14px;height:14px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.7)}
+.navitem[aria-checked="true"] .navtick{background:#fff;box-shadow:inset 0 0 0 3px var(--panel)}
+.navitem[aria-checked="true"]{font-weight:700}
+.navdot{width:12px;height:12px;border-radius:50%;flex:none;margin:0 1px}
+/* 4. Controls: search, Browse and Add are primary; the rest is quieter */
+:root[data-ds="blend"] .ctl{gap:10px 20px}
+:root[data-ds="blend"] .srch{flex:1 1 260px;max-width:420px}
+:root[data-ds="blend"] .ctl input#q{font-size:15px;border-bottom:2px solid var(--fg);padding:8px 0}
+:root[data-ds="blend"] .ctl .grp #ball,:root[data-ds="blend"] .ctl .grp #pinBtn{border:0;border-radius:0;padding:4px 0;color:var(--fg);font-weight:600;font-size:15px;text-decoration:none}
+:root[data-ds="blend"] .ctl .grp #ball:hover,:root[data-ds="blend"] .ctl .grp #pinBtn:hover{background:none;text-decoration:underline;text-underline-offset:5px}
+:root[data-ds="blend"] .ctl .grp #ball[aria-pressed="true"],:root[data-ds="blend"] .ctl .grp #pinBtn[aria-pressed="true"]{background:none;color:var(--fg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+:root[data-ds="blend"] .ctl .grp{gap:10px}
+:root[data-ds="blend"] #shareBtn,:root[data-ds="blend"] #lg button,:root[data-ds="blend"] #gctl button,:root[data-ds="blend"] #gctl .lab{font-size:12.5px;font-weight:500}
+:root[data-ds="blend"] #shareBtn{text-decoration:none}
+:root[data-ds="blend"] .barbody{border-top-width:0}
+:root[data-ds="blend"] #lg button{text-decoration:none;opacity:.75}
+:root[data-ds="blend"] #lg button[aria-pressed="true"]{text-decoration:none;opacity:1;font-weight:700}
+/* zoom slider that belongs to the page */
+.zoom::before{content:"Zoom";font:600 12px/1 var(--body);color:var(--muted)}
+html[lang="el"] .zoom::before{content:"Ζουμ"}
+:root[data-ds="blend"] .ctl .zoom input[type=range]{-webkit-appearance:none;appearance:none;width:130px;height:22px;background:transparent;border:0;padding:0;margin:0 2px}
+:root[data-ds="blend"] .zoom input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--rule);border-radius:2px}
+:root[data-ds="blend"] .zoom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7.5px;border-radius:50%;background:#fff;border:3px solid var(--panel);box-shadow:0 0 0 1.5px #fff}
+:root[data-ds="blend"] .zoom input[type=range]::-moz-range-track{height:3px;background:var(--rule);border-radius:2px}
+:root[data-ds="blend"] .zoom input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--panel);box-shadow:0 0 0 1.5px #fff}
+:root[data-ds="blend"] #zin,:root[data-ds="blend"] #zout{width:28px;height:28px;padding:0;border:1.5px solid var(--rule);border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--fg)}
+/* 5. Jump to a period: quieter, with a clear active state */
+:root[data-ds="blend"] #eras button[data-i]{font:500 13px/1 var(--body);letter-spacing:.01em;text-transform:none;text-decoration:none !important;padding:6px 11px 6px 9px;border-radius:999px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+:root[data-ds="blend"] #eras button[data-i]::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--r0);flex:none}
+:root[data-ds="blend"] #eras button[aria-current="true"]{background:rgba(255,255,255,.22);color:#fff;font-weight:700;box-shadow:inset 0 0 0 1.5px #fff}
+:root[data-ds="blend"] #eras .lab{font:600 12px/1 var(--body);letter-spacing:.04em;text-transform:none;color:var(--muted)}
+:root[data-ds="blend"] #eras button[data-i="0"]::before{background:var(--r0)}
+:root[data-ds="blend"] #eras button[data-i="1"]::before{background:var(--r1)}
+:root[data-ds="blend"] #eras button[data-i="2"]::before{background:var(--r2)}
+:root[data-ds="blend"] #eras button[data-i="3"]::before{background:var(--r3)}
+:root[data-ds="blend"] #eras button[data-i="4"]::before{background:var(--r4)}
+:root[data-ds="blend"] #eras button[data-i="5"]::before{background:var(--r5)}
+:root[data-ds="blend"] #eras button[data-i="6"]::before{background:var(--r6)}
+.lede .helpwrap{display:inline-block;margin-left:10px;vertical-align:middle}
+:root[data-ds="blend"] #helpBtn{width:30px;height:30px;padding:0;border:1.5px solid var(--fg);border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--body);color:var(--fg);background:none;cursor:pointer;text-decoration:none}
+:root[data-ds="blend"] #helpBtn:hover,:root[data-ds="blend"] .helpwrap.open #helpBtn{background:var(--fg);color:var(--panel)}
+
+/* ===== Dial view: opening page like the red draft, vertical blue-strip timeline ===== */
+.wrap{max-width:780px;margin-inline:auto}
+#vp,#bar,#sheet,#cmpBtn,#foot{display:none!important}
+body{transition:background-color .6s ease}
+#hd.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding-block:14px 4px}
+#hd h1{grid-column:1;grid-row:1;margin:0;font:600 15px/1.2 var(--display);letter-spacing:.02em;text-wrap:nowrap}
+#hd h1 em{font-style:normal;font-weight:600;color:inherit}
+#hd #h1sub{display:none!important}
+#hd #topCtl{grid-column:2;grid-row:1;margin:0}
+#hd .lede{grid-column:1/-1;grid-row:2;margin:2px 0 4px;font:400 14.5px/1.4 var(--body)}
+#dvWrap .dvdial{position:sticky;top:0;z-index:20;background-color:var(--bg);transition:background-color .6s ease;padding-block:8px;border-bottom:1px solid rgba(255,255,255,.22)}
+#dvWrap .dvyr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dvWrap .dvyc{text-align:center;flex:1}
+#dvWrap #dvY{font:600 56px/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#dvWrap #dvEra{font:400 13px var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.88;margin-top:2px;min-height:18px}
+#dvWrap .dvstep{min-width:56px;min-height:48px;padding:0;border:0;border-radius:12px;font:500 14px var(--body);background:rgba(255,255,255,.12);color:var(--fg);cursor:pointer;text-transform:none;letter-spacing:0}
+#dvWrap .dvstep:hover{background:rgba(255,255,255,.22)}
+#dvWrap .dvhint{margin:4px 0 0;font:400 12.5px/1.3 var(--body);opacity:.8;text-align:center;transition:opacity .4s}
+#dvWrap .dvhint.gone{opacity:0;height:0;margin:0;overflow:hidden}
+#dvWrap .dvgrid{--ln:0;margin-bottom:0;overflow-anchor:none;display:grid;grid-template-columns:minmax(0,1fr) calc(76px + var(--ln) * 12px);gap:14px;align-items:start;padding-top:14px}
+#dvWrap h2.dvh2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:6px 0 10px;font:600 22px/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--fg)}
+#dvWrap h2.dvh2 .cnt{font:400 14px var(--body);opacity:.85}
+#dvWrap ul.dvl{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:6px}
+#dvWrap .dvi{border-radius:14px;background:rgba(0,0,0,.18);overflow:hidden;scroll-margin-top:calc(var(--dvh,170px) + 12px)}
+#dvWrap .dvi.open{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+#dvWrap .dvrow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:7px 12px;text-align:left;border:0;border-radius:0;background:none;color:var(--fg);cursor:pointer;text-transform:none;letter-spacing:0}
+#dvWrap .dvrow .rt{flex:1;min-width:0;display:flex;flex-direction:column}
+#dvWrap .dvrow .nm{font:600 16px/1.15 var(--display)}
+#dvWrap .dvrow .sb{font:400 11.5px/1.3 var(--body);opacity:.88;margin-top:2px}
+#dvWrap .dvrow .chev{flex:none;width:9px;height:9px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);opacity:.7;transition:transform .2s}
+#dvWrap .dvi.open .chev{transform:rotate(45deg)}
+#dvWrap .dvdot{flex:none;width:6px;height:18px;border-radius:4px;border:2px solid #fff;box-sizing:content-box}
+#dvWrap .dvev{flex:none;width:12px;height:12px;margin:0 4px;border:2px solid #fff;border-radius:50%;box-sizing:border-box}
+#dvWrap .dvdet{padding:0 14px 14px 34px}
+#dvWrap .dvdet p{margin:0 0 10px;font:400 14.5px/1.5 var(--body)}
+#dvWrap .dvdet a{color:#fff;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#dvWrap .dvnote{margin:0 0 10px;font:400 14px var(--body);opacity:.85}
+#dvWrap .dvsw{position:sticky;top:calc(var(--dvh,170px) + 10px);overflow-anchor:none}
+#dvWrap .dvzoom{display:flex;justify-content:flex-end;gap:6px;height:34px;margin-bottom:6px}
+#dvWrap .dvzb{width:34px;height:34px;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:500 20px/1 var(--body);cursor:pointer;text-transform:none;letter-spacing:0}
+#dvWrap .dvzb:hover{background:rgba(255,255,255,.26)}
+#dvWrap .dvzb:disabled{opacity:.35;cursor:default}
+#dvWrap .dvstrip{--ln:0;display:grid;grid-template-columns:34px calc(40px + var(--ln) * 12px);height:420px}
+#dvWrap .dvlab{position:relative}
+#dvWrap .dvlab span{position:absolute;right:6px;transform:translateY(-50%);font:500 10px var(--body);opacity:.9}
+#dvWrap .dvtrk{position:relative;border-radius:12px;background:rgba(0,0,0,.22);touch-action:none;cursor:ns-resize;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+#dvWrap .dvtrk:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#dvWrap .dvclip{position:absolute;left:0;top:0;width:40px;bottom:0;border-radius:12px;overflow:hidden;pointer-events:none}
+#dvWrap .dvclip svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#dvWrap .sev{position:absolute;left:11px;width:12px;height:12px;margin-top:-6px;border:2px solid #FFE29A;border-radius:50%;box-sizing:border-box;pointer-events:none}
+#dvWrap .th{position:absolute;left:-4px;right:-4px;height:16px;margin-top:-8px;border-radius:8px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.9);box-sizing:border-box;pointer-events:none}
+#dvWrap .barbody{gap:6px;padding:6px 0 10px}
+#dvWrap .dvgrid{padding-top:10px}
+#dvWrap .dvcmpb{display:inline-block;margin:0 14px 8px 0;padding:6px 0;min-height:36px;border:0;background:none;color:#fff;font:600 14.5px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-transform:none;letter-spacing:0}
+#dvWrap .dvmsg{font:400 13.5px var(--body);opacity:.9}
+#dvWrap .dvlane{position:absolute;width:8px;border-radius:4px;pointer-events:none;min-height:4px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#dvWrap .dvselband{position:absolute;left:0;right:0;border-radius:6px;background:rgba(255,255,255,.32);box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);pointer-events:none;min-height:4px}
+#dvWrap .dvchips{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:6px}
+#dvWrap .dvchips:empty{display:none}
+#dvWrap .dvchip{display:inline-flex;align-items:center;margin-right:10px}
+#dvWrap .dvchip .cn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0;border:0;background:none;color:#fff;font:500 14px var(--body);cursor:pointer;text-transform:none;letter-spacing:0}
+#dvWrap .dvchip .sw{display:inline-block;width:9px;height:18px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+#dvWrap .dvchip .cx{width:30px;height:36px;padding:0;border:0;background:none;color:#fff;font-size:18px;line-height:1;cursor:pointer;opacity:.85}
+#dvWrap .dvclr{min-height:36px;padding:0 4px;border:0;background:none;color:#fff;font:500 13.5px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9;text-transform:none;letter-spacing:0}
+@media (min-width:700px){#dvWrap #dvY{font-size:64px}}
+@media (prefers-reduced-motion:reduce){body,#dvWrap .dvdial{transition:none}}
+
+:root[data-ds="blend"][data-ds="blend"]{--e0:#5C5008;--e1:#1A8641;--e2:#4470C4;--e3:#43368E;--e4:#9856A7;--e5:#90272D;--e6:#AF5E01;--bg:#4470C4;--panel:#27407A}
+#dvWrap .dvres{min-width:0}
+#dvWrap .dvfade{height:260px;background:linear-gradient(to bottom,var(--bg),var(--e6));transition:none}
+html,body{overflow-anchor:none}
+#dvWrap .dvgrid{min-height:calc(100vh + 260px)}
+
+/* World events: gold, dashed and hatched, with a blinking line projected from the circle on the bar */
+#dvWrap .sev{pointer-events:auto;cursor:pointer}
+#dvWrap .sev::after{content:"";position:absolute;inset:-9px}
+#dvWrap .sev.on{background:#FFE29A}
+@keyframes dvblink{0%,100%{opacity:1}50%{opacity:.25}}
+#dvWrap .dvi.ev{background:repeating-linear-gradient(135deg,rgba(255,226,154,.10) 0 6px,rgba(255,226,154,.02) 6px 12px),rgba(0,0,0,.14);box-shadow:inset 0 0 0 1.5px rgba(255,226,154,.6);border-radius:6px 14px 6px 14px;border:0}
+#dvWrap .dvi.ev.open{background:repeating-linear-gradient(135deg,rgba(255,226,154,.18) 0 6px,rgba(255,226,154,.06) 6px 12px),rgba(255,255,255,.08)}
+#dvWrap .dvi.ev .dvev{border-color:#FFE29A;background:rgba(255,226,154,.35)}
+#dvWrap .dvi.ev .nm{font-style:italic;color:#FFF3CF}
+#dvWrap .dvi.ev .sb{color:#FFE29A}
+#dvWrap #dvEvl{position:absolute;left:0;top:0;width:0;height:100%;overflow:visible;z-index:3;pointer-events:none}
+#dvWrap .dvcon{position:absolute;left:-46px;top:0;overflow:visible;pointer-events:none}
+#dvWrap .dvcon path{fill:none;stroke:#FFE29A;stroke-width:1.5;stroke-dasharray:3 3}
+#dvWrap .dvtag{position:absolute;right:46px;height:20px;max-width:230px;padding:0 8px;border:1px dashed #FFE29A;border-radius:3px 10px 3px 10px;background:rgba(20,18,50,.72);color:#FFF3CF;font:italic 500 11.5px/18px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;pointer-events:auto;text-transform:none;letter-spacing:0}
+#dvWrap .dvtag.on{background:#FFE29A;color:#2b2200;border-style:solid}
+#dvWrap .dvcon path.cp{stroke:#fff}
+#dvWrap .dvtag.cp{border:0;background:#fff;color:#1f3a78;font:600 12.5px/20px var(--display);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#dvWrap .dvtri{position:absolute;right:30px;width:24px;height:20px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+#dvWrap .dvtri::before{content:"";position:absolute;left:6px;top:3px;border-left:11px solid #FFE29A;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#dvWrap .dvtri.b::before{border-left-color:#fff}
+#dvWrap .dvtri::after{content:"";position:absolute;inset:-8px}
+#dvWrap .dvyin{display:block;width:5.2ch;margin:0 auto;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:var(--fg);text-align:center;font:600 56px/1 var(--display);font-variant-numeric:tabular-nums;outline:2px solid #fff}
+#dvWrap .dvyin[hidden]{display:none}
+@media (min-width:700px){#dvWrap .dvyin{font-size:64px}}
+@media (pointer:coarse){#dvWrap #dvY{cursor:text}}
+.sugp:empty{display:none}
+#dvWrap .dvgrid{grid-template-rows:auto 260px;min-height:calc(100vh + 520px)}
+#dvWrap .dvres{grid-row:1;grid-column:1}
+#dvWrap .dvsw{grid-row:1 / 3;grid-column:2;z-index:2}
+#dvWrap .dvfade{position:relative;z-index:1;margin-top:-260px;pointer-events:none}
+
+/* ===== Softer type and flatter cards (colours unchanged) ===== */
+:root[data-ds="blend"][data-ds="blend"]{--display:'Cormorant Garamond','EB Garamond',Georgia,serif;--body:'Hanken Grotesk','Noto Sans',system-ui,-apple-system,sans-serif}
+#hd h1{font:600 19px/1.2 var(--display);letter-spacing:.06em}
+#hd .lede{font:400 14px/1.45 var(--body);letter-spacing:.01em}
+#dvWrap #dvY{font:600 66px/1 var(--display);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0}
+@media (min-width:700px){#dvWrap #dvY{font-size:76px}}
+#dvWrap #dvEra{font:500 11.5px var(--body);letter-spacing:.2em}
+#dvWrap .dvstep{border-radius:6px;font:500 13px var(--body);background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+#dvWrap .dvhint{font:400 12.5px/1.3 var(--body);letter-spacing:.02em}
+#dvWrap h2.dvh2{font:600 30px/1.1 var(--display);margin:8px 0 14px;font-variant-numeric:lining-nums}
+#dvWrap h2.dvh2 .cnt{font:500 10.5px var(--body);letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+#dvWrap ul.dvl{gap:8px}
+#dvWrap .dvi{border-radius:3px;background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#dvWrap .dvi.open{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+#dvWrap .dvrow{gap:13px;min-height:54px;padding:9px 12px 9px 0}
+#dvWrap .dvdot{align-self:stretch;width:6px;height:auto;margin:-9px 0;border:0;border-right:1px solid rgba(255,255,255,.65);border-radius:0;box-shadow:none;box-sizing:border-box}
+#dvWrap .dvrow .nm{font:600 22px/1.08 var(--display);letter-spacing:.005em}
+#dvWrap .dvrow .sb{font:500 11.5px var(--body);letter-spacing:.06em;opacity:.85;margin-top:4px;font-variant-numeric:lining-nums tabular-nums}
+#dvWrap .dvrow .chev{width:7px;height:7px;border-width:1.5px;opacity:.55}
+#dvWrap .dvdet{padding:2px 16px 14px 18px}
+#dvWrap .dvdet p{font:400 14.5px/1.55 var(--body)}
+#dvWrap .dvdet a,#dvWrap .dvcmpb{font:600 13px var(--body);letter-spacing:.04em;text-transform:none}
+#dvWrap .dvtag{font:italic 600 14px/18px var(--display)}
+#dvWrap .dvtag.cp{font:600 14px/20px var(--display)}
+#dvWrap .dvlab span{font:500 10px var(--body);letter-spacing:.04em}
+#dvWrap .dvchip .cn{font:500 13.5px var(--body)}
+#dvWrap .dvi{position:relative}
+#dvWrap .dvi:has(.dvplay) .dvrow{padding-right:54px}
+#dvWrap .dvi:has(.dvplay) .chev{display:none}
+#dvWrap .dvplay{position:absolute;right:12px;top:13px;width:28px;height:28px;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;background:none;cursor:pointer;display:block;text-decoration:none}
+#dvWrap .dvplay::before{content:"";position:absolute;inset:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M6 2.2v8.1A2.6 2.6 0 1 0 7.6 12.6V5.3l5-1.1v4.1a2.6 2.6 0 1 0 1.6 2.3V1z'/%3E%3C/svg%3E") center/contain no-repeat}
+#dvWrap .dvplay::after{content:"";position:absolute;inset:-8px}
+#dvWrap .dvplay:hover{background:rgba(255,255,255,.18)}
+#dvWrap .dvdet p.dvlis{margin:8px 0 0;font:500 12.5px var(--body);letter-spacing:.03em}
+#dvWrap .dvdet p.dvlis a{font:500 12.5px var(--body)}
+
+#dvWrap .dvplay.on{background:rgba(255,255,255,.28)}
+#dvWrap .dvplay.on::before{background:none;inset:8px;border-left:3px solid #fff;border-right:3px solid #fff}
+
+/* Title: soft 70s serif; everything else in the body type */
+#hd h1{font-family:'Playfair Display','Bodoni Moda',Georgia,serif;font-weight:700;font-style:normal;font-size:26px;letter-spacing:.005em;line-height:1.05;font-variation-settings:normal}
+#hd h1 em{font-style:normal;font-weight:700}
+:root[data-ds="blend"][data-ds="blend"]{--mono:'Hanken Grotesk','Noto Sans',system-ui,sans-serif}
+.dvpopbg{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.28)}
+.dvpop{max-width:300px;padding:20px 22px;border-radius:4px;background:#fff;color:#1b2a4a;font:600 17px/1.35 var(--display);text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.4)}
+
+.sugf select{font:inherit;background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:6px 0;width:100%}
+.sugf select option{color:#111}
+
+#sug h2,.sugf label,.sugf select,.sugf input{display:none!important}
+#sugWi::placeholder{opacity:.55}
+#sugWi{min-height:110px}
+
+#fn.fn{padding-top:28px}
+#dvWrap .dvfade{background:none!important}
+#dvWrap .dvgap{height:128px;background:linear-gradient(to bottom,var(--bg),var(--e6));transition:none}
+
+#sugGo{display:inline-block;margin-top:14px;padding:11px 26px;font:600 15px var(--body);color:var(--bg);background:var(--fg);border:0;border-radius:2px;cursor:pointer}
+#sugOut{margin-top:10px}
+</style>
+
+<div class="wrap stl" id="stl" role="group" aria-label="Style options"></div>
+<header class="wrap hd" id="hd">
+    <h1 id="h1"></h1>
+  <p class="sub" id="h1sub" hidden></p>
+  <div class="lede"><span id="lede"></span><div class="helpwrap" id="helpWrap"><button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpPop">?</button><div class="helppop" id="helpPop"><p class="hint" id="hint"></p><p class="legend" id="legend" hidden><span class="lgk"><i class="lgc"></i><span id="lgCt"></span></span><button type="button" id="lgEb" class="lgk" aria-pressed="true"><i class="lge"></i><span id="lgEt"></span></button></p></div></div></div>
+  <div class="ctl" id="topCtl">
+    <button id="shareBtn" type="button" hidden></button>
+    <div class="grp zoom" id="zg" role="group" hidden>
+      <button id="zout" type="button">−</button>
+      <input id="zr" type="range" min="0" max="100" step="1" value="30">
+      <button id="zin" type="button">+</button>
+    </div>
+    <div class="grp" id="lg" role="group" aria-label="Language · Γλώσσα">
+      <button id="lEn" type="button" aria-pressed="true">English</button>
+      <button id="lEl" type="button" aria-pressed="false">Ελληνικά</button>
+    </div>
+  </div>
+</header>
+<div id="dvWrap">
+<div class="wrap dvdial" id="dvDial" role="group" aria-label="Year">
+  <div class="dvyr">
+    <button type="button" class="dvstep" id="dvM">−10</button>
+    <div class="dvyc"><div id="dvY">1750</div><input id="dvYin" class="dvyin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" hidden><div id="dvEra"></div></div>
+    <button type="button" class="dvstep" id="dvP">+10</button>
+  </div>
+  <p class="dvhint" id="dvHint"></p>
+  <div class="dvchips" id="dvChips"></div>
+</div>
+<div class="wrap" id="ctlSlot">
+  <div class="barbody" id="barBody">
+  <div class="ctl">
+    <form id="sf" class="srch" role="search">
+      <label class="sr" for="q" id="qlab"></label>
+      <input id="q" type="search" autocomplete="off">
+      <div class="sres" id="sres" hidden></div>
+    </form>
+    <div class="grp">
+      <button id="ball" type="button" aria-pressed="false" hidden></button>
+      <button id="pinBtn" type="button" aria-pressed="false"></button>
+    </div>
+  </div>
+  <section class="pinbox" id="pinBox">
+    <p class="pinh" id="pinH1" hidden></p>
+    <form class="pinrow" id="pinF">
+      <label class="sr" for="pinY" id="pinYl"></label><input id="pinY" type="text" autocomplete="off" required>
+      <label class="sr" for="pinT" id="pinTl"></label><input id="pinT" type="text" maxlength="60" autocomplete="off" required>
+      <button type="button" id="pinPick" aria-pressed="false" hidden></button>
+      <button type="submit" class="go" id="pinGo"></button>
+    </form>
+    <p class="pinnote" id="pinNote" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline;text-underline-offset:4px"></p>
+    <p class="pinh" id="pinH2" hidden></p>
+    <form class="pinrow" id="ownF" hidden>
+      <label class="sr" for="ownN" id="ownNl"></label><input id="ownN" type="text" maxlength="60" required>
+      <label class="sr" for="ownB" id="ownBl"></label><input id="ownB" type="number" min="750" max="2026" required>
+      <label class="sr" for="ownD" id="ownDl"></label><input id="ownD" type="number" min="750" max="2100">
+      <button type="submit" class="go" id="ownGo"></button>
+    </form>
+    <ul class="pinlist" id="pinList"></ul>
+  </section>
+  <div class="selrow"><div class="ctl eras" id="gctl" role="group"></div><div id="eras" hidden></div></div>
+  <p class="hint" id="shareNote" role="status" hidden></p>
+  <input id="shareOut" type="text" readonly hidden aria-label="Share link">
+  </div>
+</div>
+<div class="wrap dvgrid" id="dvGrid">
+  <div class="dvres" id="dvRes" aria-live="polite"></div>
+  <div class="dvsw"><div class="dvzoom"><button type="button" class="dvzb" id="dvZout">−</button><button type="button" class="dvzb" id="dvZin">+</button></div><div class="dvstrip" id="dvStrip"><div class="dvlab" id="dvLab" aria-hidden="true"></div><div class="dvtrk" id="dvTrk" role="slider" tabindex="0" aria-orientation="vertical"></div></div></div>
+</div>
+<div class="dvfade" aria-hidden="true"></div>
+<div class="dvgap" aria-hidden="true"></div>
+</div>
+<div id="sent"></div>
+<div class="bar" id="bar"><div class="barin wrap">
+  <button class="barhead" id="barTog" type="button" aria-expanded="false" aria-controls="barOv"><span id="barLab"></span><span class="barera" id="barEra"></span><span aria-hidden="true">▾</span></button>
+  <div class="barov" id="barOv" hidden></div>
+</div></div>
+
+<div class="vp v" id="vp" tabindex="0" aria-label="Timeline. Click the line at a year to see who was alive. Press plus or minus to zoom."><div class="cv" id="cv"></div></div>
+<p class="wrap fn" id="fn"></p>
+<p class="wrap foot" id="foot" hidden></p>
+<section class="wrap sug" id="sug" aria-labelledby="sugH">
+  <h2 id="sugH"></h2>
+  <p class="sugp" id="sugP"></p>
+  <form id="sugF" class="sugf">
+    <label for="sugTy" id="sugTl"></label><select id="sugTy"><option value="1" id="sugO1"></option><option value="2" id="sugO2"></option><option value="3" id="sugO3"></option><option value="4" id="sugO4"></option></select>
+    <label for="sugNi" id="sugNl"></label><input id="sugNi" type="text" maxlength="80">
+    <label for="sugYi" id="sugYl"></label><input id="sugYi" type="text" maxlength="40">
+    <label for="sugWi" id="sugWl"></label><textarea id="sugWi" rows="3" maxlength="600" required></textarea>
+    <button type="submit" id="sugGo"></button>
+  </form>
+  <div class="sugout" id="sugOut" hidden>
+    <textarea id="sugTxt" rows="4" readonly></textarea>
+    <p class="sugnote" id="sugNote" role="status"></p>
+    <a id="sugLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+  </div>
+</section>
+<footer class="wrap aboutbar"><a id="aboutL" href="https://share.google/knAS0gQZPFA7UZ3t7" target="_blank" rel="noopener noreferrer"></a></footer>
+
+<aside class="sheet" id="sheet" hidden aria-label="Details">
+  <button class="px" id="shX" type="button" aria-label="Close panel">×</button>
+  <div class="sbody">
+    <div class="box">
+      <div class="det" id="shDet" hidden>
+        <div class="av" id="cAv" aria-hidden="true"></div>
+        <div class="cb"><div class="kind" id="cKind"></div><h2 id="cName"></h2><div class="dates" id="cDates"></div></div>
+        <p id="cText"></p>
+        <a id="cLink" href="#" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+      </div>
+      <p class="dethint" id="shHint"></p>
+    </div>
+    <div class="shlist" id="shList" hidden>
+      <div class="lh" id="shHead"></div>
+      <div class="lg" id="shChips"></div>
+    </div>
+  </div>
+  <section class="cmp" id="cmp" hidden aria-label="Composers being compared">
+    <div class="cmph"><span id="cmpCount"></span><button type="button" id="cmpClear" class="lnk">Clear all</button></div>
+    <div class="pills" id="pills"></div>
+    <p class="cmpnote" id="cmpNote" role="status"></p>
+  </section>
+</aside>
+<button class="cmpbtn" id="cmpBtn" type="button" hidden></button>
+
+<script>
+(function(){
+/* composer: [name, born, died|null, approx(1=born c., 2=died c., 3=both), blurb, wikipedia slug, short label] */
+var COMPOSERS=[
+["Pope Gregory I",540,604,1,"Pope whose name is attached to Gregorian chant. Scholars now doubt he composed the repertoire himself.","Pope_Gregory_I","Gregory I"],
+["Yannis Constantinidis",1903,1984,0,"Greek composer, born in Smyrna, known for music that draws on Greek folk melodies.","Yannis_Constantinidis","Constantinidis"],
+["Nikolaos Mantzaros",1795,1872,0,"Composer from Corfu who wrote the music of the Greek national anthem.","Nikolaos_Mantzaros","Mantzaros"],
+["Manolis Kalomiris",1883,1962,0,"Greek composer regarded as the founder of the Greek National School of music.","Manolis_Kalomiris","Kalomiris"],
+["Elizabeth Maconchy",1907,1994,0,"English composer of Irish descent, known for her thirteen string quartets.","Elizabeth_Maconchy","Maconchy"],
+["Nicola LeFanu",1947,null,0,"British composer and daughter of Elizabeth Maconchy, writing for voice, chamber ensemble and orchestra.","Nicola_LeFanu","LeFanu"],
+["Kassia",810,865,3,"Byzantine abbess and poet whose hymns are still sung in Orthodox worship. One of the earliest women whose music survives.","Kassia"],
+["Notker the Stammerer",840,912,1,"Monk at St Gall who wrote sequences, texts fitted to long chant melodies.","Notker_the_Stammerer","Notker"],
+["Guido of Arezzo",991,1033,3,"Music theorist credited with the staff and the solfège syllables. His methods let singers learn chant from the page.","Guido_of_Arezzo","Guido"],
+["Hildegard of Bingen",1098,1179,0,"Abbess, visionary and composer whose chants cover an unusually wide vocal range.","Hildegard_of_Bingen","Hildegard"],
+["Léonin",1150,1201,3,"Associated with Notre-Dame in Paris and early polyphony.","Léonin"],
+["Pérotin",1155,1230,3,"Notre-Dame composer who extended organum to three and four voices.","Pérotin"],
+["John Koukouzeles",1280,1360,3,"Byzantine singer and composer who helped reform chant notation on Mount Athos.","John_Koukouzeles","Koukouzeles"],
+["Guillaume de Machaut",1300,1377,1,"Poet-composer and leading figure of the Ars nova.","Guillaume_de_Machaut","Machaut"],
+["Francesco Landini",1325,1397,1,"Blind Florentine organist and the leading Italian composer of his century.","Francesco_Landini","Landini"],
+["Guillaume Du Fay",1397,1474,1,"Franco-Flemish composer at the Burgundian court. Wrote masses, motets and songs across Europe.","Guillaume_Du_Fay","Du Fay"],
+["Johannes Ockeghem",1410,1497,1,"Franco-Flemish master of long, interlocking polyphony in the French royal chapel.","Johannes_Ockeghem","Ockeghem"],
+["Josquin des Prez",1450,1521,1,"The most admired composer of his generation, praised for expressive setting of words.","Josquin_des_Prez","Josquin"],
+["Thomas Tallis",1505,1585,1,"English composer who served four monarchs.","Thomas_Tallis","Tallis"],
+["Giovanni Pierluigi da Palestrina",1525,1594,1,"Roman master of clear, balanced vocal polyphony, long held up as the model church style.","Giovanni_Pierluigi_da_Palestrina","Palestrina"],
+["Orlande de Lassus",1532,1594,0,"Prolific Franco-Flemish composer, based largely in Munich.","Orlande_de_Lassus","Lassus"],
+["William Byrd",1540,1623,1,"English composer who wrote for both Catholic and Anglican worship in a Protestant country.","William_Byrd","Byrd"],
+["Carlo Gesualdo",1566,1613,0,"Prince of Venosa whose late madrigals use startling chromatic harmony.","Carlo_Gesualdo","Gesualdo"],
+["Claudio Monteverdi",1567,1643,0,"Bridged the Renaissance and Baroque and helped shape early opera.","Claudio_Monteverdi","Monteverdi"],
+["Gregorio Allegri",1582,1652,0,"Roman priest and singer in the papal choir.","Gregorio_Allegri","Allegri"],
+["Heinrich Schütz",1585,1672,0,"The leading German composer before Bach. Brought Italian style into Lutheran church music.","Heinrich_Schütz","Schütz"],
+["Francesca Caccini",1587,1641,2,"Florentine singer, teacher and composer at the Medici court.","Francesca_Caccini","Caccini"],
+["Barbara Strozzi",1619,1677,0,"Venetian singer and composer who published an unusually large body of secular vocal music.","Barbara_Strozzi","Strozzi"],
+["Henry Purcell",1659,1695,0,"English Baroque composer who died at 36.","Henry_Purcell","Purcell"],
+["Élisabeth Jacquet de La Guerre",1665,1729,0,"French harpsichordist and composer, a child prodigy at Louis XIV's court.","Élisabeth_Jacquet_de_La_Guerre","Jacquet de La Guerre"],
+["Antonio Vivaldi",1678,1741,0,"Venetian violinist and priest who wrote hundreds of concertos for the Ospedale della Pietà.","Antonio_Vivaldi","Vivaldi"],
+["Georg Philipp Telemann",1681,1767,0,"Extremely prolific Baroque composer, active in Frankfurt and Hamburg.","Georg_Philipp_Telemann","Telemann"],
+["Jean-Philippe Rameau",1683,1764,0,"French opera composer and influential music theorist.","Jean-Philippe_Rameau","Rameau"],
+["Johann Sebastian Bach",1685,1750,0,"Organist and cantor in Leipzig. His fugues and cantatas mark a peak of counterpoint.","Johann_Sebastian_Bach","J.S. Bach"],
+["George Frideric Handel",1685,1759,0,"German-born composer who made his career in London, famous for opera and oratorio.","George_Frideric_Handel","Handel"],
+["Domenico Scarlatti",1685,1757,0,"Keyboard composer who served the Portuguese and Spanish courts.","Domenico_Scarlatti","Scarlatti"],
+["Christoph Willibald Gluck",1714,1787,0,"Opera reformer who put drama ahead of vocal display.","Christoph_Willibald_Gluck","Gluck"],
+["Carl Philipp Emanuel Bach",1714,1788,0,"J.S. Bach's son and a leader of the expressive, sudden-shift style of the mid-1700s.","Carl_Philipp_Emanuel_Bach","C.P.E. Bach"],
+["Joseph Haydn",1732,1809,0,"Shaped the symphony and string quartet over decades at the Esterházy court.","Joseph_Haydn","Haydn"],
+["Joseph Bologne, Chevalier de Saint-Georges",1745,1799,0,"Violinist, conductor and composer born in Guadeloupe, celebrated in Paris.","Joseph_Bologne,_Chevalier_de_Saint-Georges","Saint-Georges"],
+["Wolfgang Amadeus Mozart",1756,1791,0,"Child prodigy turned master of opera, concerto and symphony. Died at 35.","Wolfgang_Amadeus_Mozart","Mozart"],
+["Ludwig van Beethoven",1770,1827,0,"Bridged the Classical and Romantic. Kept composing after losing his hearing.","Ludwig_van_Beethoven","Beethoven"],
+["Franz Schubert",1797,1828,0,"Master of the German song, who died at 31.","Franz_Schubert","Schubert"],
+["Hector Berlioz",1803,1869,0,"French Romantic who treated the orchestra as a vast palette of colour.","Hector_Berlioz","Berlioz"],
+["Fanny Mendelssohn",1805,1847,0,"Pianist and prolific composer. Some of her songs first appeared under her brother's name.","Fanny_Mendelssohn","Fanny Mendelssohn"],
+["Felix Mendelssohn",1809,1847,0,"Child prodigy who led the 1829 revival of Bach's music.","Felix_Mendelssohn","Felix Mendelssohn"],
+["Frédéric Chopin",1810,1849,0,"Polish-French composer who wrote almost entirely for the piano.","Frédéric_Chopin","Chopin"],
+["Robert Schumann",1810,1856,0,"German Romantic of piano cycles and songs, and a sharp-eyed music critic.","Robert_Schumann","Robert Schumann"],
+["Franz Liszt",1811,1886,0,"Virtuoso pianist who invented the symphonic poem.","Franz_Liszt","Liszt"],
+["Richard Wagner",1813,1883,0,"Reimagined opera as music drama and built the Bayreuth theatre for it.","Richard_Wagner","Wagner"],
+["Giuseppe Verdi",1813,1901,0,"Dominant Italian opera composer of the 19th century.","Giuseppe_Verdi","Verdi"],
+["Clara Schumann",1819,1896,0,"Concert pianist for over sixty years and a composer. Championed Brahms and her husband's music.","Clara_Schumann","Clara Schumann"],
+["Johannes Brahms",1833,1897,0,"Carried classical forms into the Romantic age.","Johannes_Brahms","Brahms"],
+["Modest Mussorgsky",1839,1881,0,"Russian composer of speech-like, earthy opera.","Modest_Mussorgsky","Mussorgsky"],
+["Pyotr Ilyich Tchaikovsky",1840,1893,0,"Russian Romantic known for ballets, symphonies and concertos.","Pyotr_Ilyich_Tchaikovsky","Tchaikovsky"],
+["Antonín Dvořák",1841,1904,0,"Czech composer who drew on folk music and spent three years in the United States.","Antonín_Dvořák","Dvořák"],
+["Edvard Grieg",1843,1907,0,"Norwegian composer who gave national folk music a place in concert life.","Edvard_Grieg","Grieg"],
+["Chiquinha Gonzaga",1847,1935,0,"Brazilian pianist, conductor and composer of popular music and operettas.","Chiquinha_Gonzaga","Gonzaga"],
+["Ethel Smyth",1858,1944,0,"English composer and suffragette.","Ethel_Smyth","Smyth"],
+["Gustav Mahler",1860,1911,0,"Wrote vast symphonies that hold folk song, funeral march and cosmic questions.","Gustav_Mahler","Mahler"],
+["Claude Debussy",1862,1918,0,"French composer who loosened classical harmony in favour of colour and atmosphere.","Claude_Debussy","Debussy"],
+["Richard Strauss",1864,1949,0,"German master of tone poems and opera.","Richard_Strauss","R. Strauss"],
+["Jean Sibelius",1865,1957,0,"Finnish composer whose music became a symbol of national identity.","Jean_Sibelius","Sibelius"],
+["Erik Satie",1866,1925,0,"Eccentric Parisian known for spare, quiet piano pieces.","Erik_Satie","Satie"],
+["Amy Beach",1867,1944,0,"American pianist and pioneering woman composer of large-scale works.","Amy_Beach","Beach"],
+["Ralph Vaughan Williams",1872,1958,0,"English composer who drew on folk song and Tudor music.","Ralph_Vaughan_Williams","Vaughan Williams"],
+["Sergei Rachmaninoff",1873,1943,0,"Russian pianist-composer who left Russia in 1917.","Sergei_Rachmaninoff","Rachmaninoff"],
+["Charles Ives",1874,1954,0,"Insurance executive who wrote experimental music with hymn tunes, marches and clashing keys.","Charles_Ives","Ives"],
+["Arnold Schoenberg",1874,1951,0,"Broke from tonality and devised the twelve-note method. Forced into exile in 1933.","Arnold_Schoenberg","Schoenberg"],
+["Maurice Ravel",1875,1937,0,"French composer of exact craft and rich orchestral colour.","Maurice_Ravel","Ravel"],
+["Samuel Coleridge-Taylor",1875,1912,0,"English composer of African descent, hugely popular in his lifetime.","Samuel_Coleridge-Taylor","Coleridge-Taylor"],
+["Béla Bartók",1881,1945,0,"Collected folk music across Eastern Europe and built it into a modern language.","Béla_Bartók","Bartók"],
+["Igor Stravinsky",1882,1971,0,"Russian-born composer who reinvented himself across several decades and styles.","Igor_Stravinsky","Stravinsky"],
+["Anton Webern",1883,1945,0,"Schoenberg pupil whose music is concentrated, quiet and precise.","Anton_Webern","Webern"],
+["Alban Berg",1885,1935,0,"Schoenberg pupil who blended twelve-note writing with Romantic expression.","Alban_Berg","Berg"],
+["Rebecca Clarke",1886,1979,0,"British-American violist and composer.","Rebecca_Clarke","Clarke"],
+["Florence Price",1887,1953,0,"American composer who in 1933 became the first Black woman to have a work played by a major US orchestra.","Florence_Price","Price"],
+["Heitor Villa-Lobos",1887,1959,0,"Brazilian composer who fused folk and popular idioms with classical form.","Heitor_Villa-Lobos","Villa-Lobos"],
+["Nadia Boulanger",1887,1979,0,"Composer and legendary teacher of Copland, Glass, Piazzolla and many more.","Nadia_Boulanger","Nadia Boulanger"],
+["Sergei Prokofiev",1891,1953,0,"Russian composer of sharp wit and lyricism who worked in both the West and the USSR.","Sergei_Prokofiev","Prokofiev"],
+["Lili Boulanger",1893,1918,0,"First woman to win the Prix de Rome for composition, in 1913. Died at 24.","Lili_Boulanger","Lili Boulanger"],
+["William Grant Still",1895,1978,0,"Called the dean of African American composers.","William_Grant_Still","Grant Still"],
+["Aaron Copland",1900,1990,0,"American composer of open, plain-spoken sound.","Aaron_Copland","Copland"],
+["Ruth Crawford Seeger",1901,1953,0,"American modernist known for dissonant counterpoint and later for folk song transcription.","Ruth_Crawford_Seeger","Crawford Seeger"],
+["Nikos Skalkottas",1904,1949,0,"Greek composer and Schoenberg pupil who joined twelve-note writing to Greek dance rhythms.","Nikos_Skalkottas","Skalkottas"],
+["Dmitri Shostakovich",1906,1975,0,"Soviet composer of fifteen symphonies and fifteen string quartets, written under political pressure.","Dmitri_Shostakovich","Shostakovich"],
+["Olivier Messiaen",1908,1992,0,"French composer of birdsong, rhythm and colour, shaped by his Catholic faith.","Olivier_Messiaen","Messiaen"],
+["Grażyna Bacewicz",1909,1969,0,"Polish violinist and composer, among the leading Polish composers of her generation.","Grażyna_Bacewicz","Bacewicz"],
+["John Cage",1912,1992,0,"Opened music to chance and silence.","John_Cage","Cage"],
+["Benjamin Britten",1913,1976,0,"English composer of opera, song and choral music.","Benjamin_Britten","Britten"],
+["Margaret Bonds",1913,1972,0,"Chicago pianist and composer who set poems by Langston Hughes.","Margaret_Bonds","Bonds"],
+["Alberto Ginastera",1916,1983,0,"Argentine composer who joined Argentine folk rhythms to modernist technique.","Alberto_Ginastera","Ginastera"],
+["Iannis Xenakis",1922,2001,0,"Greek-French composer and architect who used mathematics and probability in his scores.","Iannis_Xenakis","Xenakis"],
+["György Ligeti",1923,2006,0,"Hungarian composer of shimmering, slowly shifting textures.","György_Ligeti","Ligeti"],
+["Mikis Theodorakis",1925,2021,0,"Greek composer of symphonic works, film scores and songs bound up with Greek political life.","Mikis_Theodorakis","Theodorakis"],
+["Manos Hadjidakis",1925,1994,0,"Greek composer who won an Academy Award in 1960.","Manos_Hadjidakis","Hadjidakis"],
+["Pierre Boulez",1925,2016,0,"French composer and conductor, a leading voice of the postwar avant-garde.","Pierre_Boulez","Boulez"],
+["Karlheinz Stockhausen",1928,2007,0,"German pioneer of electronic and spatial music.","Karlheinz_Stockhausen","Stockhausen"],
+["Tōru Takemitsu",1930,1996,0,"Japanese composer who blended Western modernism with Japanese sound and silence.","Tōru_Takemitsu","Takemitsu"],
+["Sofia Gubaidulina",1931,2025,0,"Russian-Tatar composer of spiritual works with unusual timbres.","Sofia_Gubaidulina","Gubaidulina"],
+["Pauline Oliveros",1932,2016,0,"American composer and accordionist who developed Deep Listening.","Pauline_Oliveros","Oliveros"],
+["Krzysztof Penderecki",1933,2020,0,"Polish composer who moved from dense sound clusters to a later Romantic style.","Krzysztof_Penderecki","Penderecki"],
+["Terry Riley",1935,null,0,"American pioneer of minimalism.","Terry_Riley","Riley"],
+["Arvo Pärt",1935,null,0,"Estonian composer of sparse, bell-like tintinnabuli music.","Arvo_Pärt","Pärt"],
+["Steve Reich",1936,null,0,"American minimalist who builds music from repeating patterns that slip out of phase.","Steve_Reich","Reich"],
+["Philip Glass",1937,null,0,"American composer of minimalist operas, symphonies and film scores.","Philip_Glass","Glass"],
+["Julius Eastman",1940,1990,0,"American composer, pianist and singer whose minimalist works were largely neglected until a recent revival.","Julius_Eastman","Eastman"],
+["Meredith Monk",1942,null,0,"American composer, singer and choreographer known for extended vocal techniques.","Meredith_Monk","Monk"],
+["Kaija Saariaho",1952,2023,0,"Finnish composer of luminous, spectral orchestral and operatic works.","Kaija_Saariaho","Saariaho"],
+["Judith Weir",1954,null,0,"Scottish-British composer who served as Master of the Queen's, then King's, Music from 2014 to 2024.","Judith_Weir","Weir"],
+["Tan Dun",1957,null,0,"Chinese composer who works with orchestra, ritual, water and paper.","Tan_Dun","Tan Dun"],
+["Errollyn Wallen",1958,null,0,"Belize-born British composer, singer and pianist working across opera, song and pop.","Errollyn_Wallen","Wallen"],
+["Julia Wolfe",1958,null,0,"Pulitzer Prize-winning American composer and co-founder of Bang on a Can.","Julia_Wolfe","Wolfe"],
+["Unsuk Chin",1961,null,0,"Korean-born, Berlin-based composer of intricate, colourful orchestral and operatic music.","Unsuk_Chin","Chin"],
+["Thomas Adès",1971,null,0,"British composer, pianist and conductor.","Thomas_Adès","Adès"],
+["Anna Thorvaldsdóttir",1977,null,0,"Icelandic composer of vast, atmospheric orchestral landscapes.","Anna_Thorvaldsdóttir","Thorvaldsdóttir"],
+["Missy Mazzoli",1980,null,0,"American composer of opera and chamber music, with her own ensemble Victoire.","Missy_Mazzoli","Mazzoli"],
+["Caroline Shaw",1982,null,0,"American composer, violinist and singer. At 30 the youngest winner of the Pulitzer Prize for Music.","Caroline_Shaw","Caroline Shaw"],
+["Hildur Guðnadóttir",1982,null,0,"Icelandic cellist and composer who won an Oscar for a film score.","Hildur_Guðnadóttir","Guðnadóttir"],
+["Scott Joplin",1868,1917,0,"American pianist and composer known as the King of Ragtime. His rags helped open the road to jazz.","Scott_Joplin","Joplin"],
+["Jelly Roll Morton",1890,1941,0,"New Orleans pianist and composer who claimed to have invented jazz and wrote some of its first notated music.","Jelly_Roll_Morton","Morton"],
+["George Gershwin",1898,1937,0,"American composer who brought jazz into the concert hall and onto the Broadway stage.","George_Gershwin","Gershwin"],
+["Duke Ellington",1899,1974,0,"Bandleader, pianist and composer who wrote well over a thousand pieces, from songs to long suites.","Duke_Ellington","Ellington"],
+["Louis Armstrong",1901,1971,0,"Trumpeter and singer from New Orleans whose solos made improvisation the heart of jazz.","Louis_Armstrong","Armstrong"],
+["Count Basie",1904,1984,0,"Pianist and bandleader whose orchestra defined a lean, driving style of swing.","Count_Basie","Basie"],
+["Mary Lou Williams",1910,1981,0,"Pianist, arranger and composer who worked through every era of jazz, from swing to bebop and beyond.","Mary_Lou_Williams","Mary Lou Williams"],
+["Billy Strayhorn",1915,1967,0,"Composer and arranger behind Take the A Train and much of Ellington's later sound.","Billy_Strayhorn","Strayhorn"],
+["Thelonious Monk",1917,1982,0,"Pianist and composer of angular, spare pieces with startling silences.","Thelonious_Monk","Thelonious Monk"],
+["Dizzy Gillespie",1917,1993,0,"Trumpeter and composer who helped invent bebop and brought Afro-Cuban rhythms into jazz.","Dizzy_Gillespie","Gillespie"],
+["Charlie Parker",1920,1955,0,"Alto saxophonist and a founder of bebop, known for fast, intricate lines.","Charlie_Parker","Parker"],
+["Dave Brubeck",1920,2012,0,"American pianist and composer who explored unusual time signatures.","Dave_Brubeck","Brubeck"],
+["Charles Mingus",1922,1979,0,"Bassist and composer who blended gospel, blues and written scores with fierce collective improvisation.","Charles_Mingus","Mingus"],
+["Tito Puente",1923,2000,0,"New York-born percussionist, bandleader and composer, known for mambo and Latin jazz.","Tito_Puente","Puente"],
+["Miles Davis",1926,1991,0,"Trumpeter and bandleader who kept changing the direction of jazz, from cool to modal playing and fusion.","Miles_Davis","Davis"],
+["John Coltrane",1926,1967,0,"Saxophonist and composer whose long, searching works made jazz a spiritual music.","John_Coltrane","John Coltrane"],
+["Bill Evans",1929,1980,0,"Pianist and composer of delicate, richly voiced harmony.","Bill_Evans","Evans"],
+["Toshiko Akiyoshi",1929,null,0,"Japanese-American pianist, composer and bandleader who wrote for her own big band.","Toshiko_Akiyoshi","Akiyoshi"],
+["Ornette Coleman",1930,2015,0,"Saxophonist and composer who freed jazz from fixed chord changes.","Ornette_Coleman","Coleman"],
+["Wayne Shorter",1933,2023,0,"Saxophonist and composer of intricate, searching pieces for Miles Davis, Weather Report and his own groups.","Wayne_Shorter","Shorter"],
+["Carla Bley",1936,2023,0,"American composer, pianist and bandleader who wrote for large and small ensembles with dry humour.","Carla_Bley","Bley"],
+["Alice Coltrane",1937,2007,0,"Pianist, harpist and composer who joined jazz to Indian devotional music.","Alice_Coltrane","Alice Coltrane"],
+["Herbie Hancock",1940,null,0,"American pianist and composer who moved from hard bop through funk to electronic jazz.","Herbie_Hancock","Hancock"],
+["Maria Schneider",1960,null,0,"American composer and bandleader of richly coloured large-ensemble jazz.","Maria_Schneider_(composer)","Schneider"],
+["Esperanza Spalding",1984,null,0,"American bassist, singer and composer who crosses jazz, soul and chamber music.","Esperanza_Spalding","Spalding"],
+["Quincy Jones",1933,2024,0,"American composer, arranger and producer who moved between jazz, film scores and pop.","Quincy_Jones","Quincy Jones"],
+["Faidros Kavallaris",1950,null,0,"Cypriot composer of songs, piano and stage music, drawing on Cypriot tradition and ancient Greek poetry.","Faidros_Kavallaris","Kavallaris"],
+["Andys Skordis",1983,null,0,"Cypriot composer born in Nicosia, writing opera, orchestral and chamber music and works for gamelan.","Andys_Skordis","Skordis"],
+["Raquel García-Tomás",1984,null,0,"Barcelona-born composer of opera and stage works, drawn to collaboration across the arts.","Raquel_García-Tomás","García-Tomás"]
+];
+/* event: [year, title, blurb, slug, approx year] */
+var EVENTS=[
+[840,"Kassia","Byzantine abbess and poet whose hymns are still sung in Orthodox worship. One of the earliest women whose music survives.","Kassia",1],
+[1723,"Johann Sebastian Bach","Organist and cantor in Leipzig. His fugues and cantatas mark a peak of counterpoint.","Johann_Sebastian_Bach",0],
+[870,"Earliest handwritten music notation","Chant manuscripts begin to carry neumes, small signs above the words that trace the rise and fall of the melody. The earliest surviving examples date from the 9th century.","Neume",1],
+[1347,"Black Death reaches Europe","The plague kills a large share of the population over the following years.","Black_Death"],
+[1453,"Fall of Constantinople","The Ottomans end the Byzantine Empire and Greek scholars move west.","Fall_of_Constantinople"],
+[1564,"William Shakespeare","English playwright and poet who lived from 1564 to 1616. His plays are full of songs, and composers have set his words ever since.","William_Shakespeare"],
+[1789,"French Revolution","Aristocratic patronage weakens, and public concerts and publishing grow.","French_Revolution"],
+[1877,"Edison's phonograph","The first device to both record and play back sound.","Phonograph"],
+[1939,"Second World War begins","Composers across Europe are displaced, imprisoned or killed.","World_War_II"],
+];
+/* Only these Wikipedia pages have been opened and confirmed. Every other card links to a Wikipedia search until its page is checked. */
+var CONFIRMED={"LP_record":1};var GCONF={};
+var GRC={"Yannis Constantinidis": ["Γιάννης Κωνσταντινίδης", "Κωνσταντινίδης", "Έλληνας συνθέτης, γεννημένος στη Σμύρνη, γνωστός για μουσική που αντλεί από ελληνικές λαϊκές μελωδίες."], "Nikolaos Mantzaros": ["Νικόλαος Μάντζαρος", "Μάντζαρος", "Κερκυραίος συνθέτης της μουσικής του Εθνικού Ύμνου της Ελλάδας."], "Manolis Kalomiris": ["Μανώλης Καλομοίρης", "Καλομοίρης", "Έλληνας συνθέτης που θεωρείται ο ιδρυτής της Ελληνικής Εθνικής Σχολής μουσικής."], "Elizabeth Maconchy": ["Ελίζαμπεθ Μακόνκι", "Μακόνκι", "Αγγλίδα συνθέτρια ιρλανδικής καταγωγής, γνωστή για τα δεκατρία κουαρτέτα εγχόρδων της."], "Nicola LeFanu": ["Νικόλα Λε Φανού", "Λε Φανού", "Βρετανίδα συνθέτρια, κόρη της Ελίζαμπεθ Μακόνκι, που γράφει για φωνή, μουσική δωματίου και ορχήστρα."],"Pope Gregory I": ["Πάπας Γρηγόριος Α΄", "Γρηγόριος Α΄", "Πάπας με το όνομα του οποίου συνδέεται το γρηγοριανό μέλος. Οι ερευνητές αμφιβάλλουν σήμερα ότι συνέθεσε ο ίδιος το ρεπερτόριο."], "Kassia": ["Κασσιανή", "Κασσιανή", "Βυζαντινή ηγουμένη και ποιήτρια, της οποίας οι ύμνοι ψάλλονται ακόμη στην ορθόδοξη λατρεία. Μία από τις πρώτες γυναίκες των οποίων η μουσική σώζεται."], "Notker the Stammerer": ["Νότκερ ο Τραυλός", "Νότκερ", "Μοναχός στο μοναστήρι του Αγίου Γάλλου που έγραψε σεκουέντσες, κείμενα προσαρμοσμένα σε μακριές μελωδίες ψαλμωδίας."], "Guido of Arezzo": ["Γκουίντο ντ’ Αρέτσο", "Γκουίντο", "Θεωρητικός της μουσικής στον οποίο αποδίδονται το πεντάγραμμο και οι συλλαβές της σολμιζασιόν. Οι μέθοδοί του επέτρεψαν στους ψάλτες να μαθαίνουν τη ψαλμωδία από τη γραφή."], "Hildegard of Bingen": ["Χίλντεγκαρντ φον Μπίνγκεν", "Χίλντεγκαρντ", "Ηγουμένη, οραματίστρια και συνθέτρια, με ψαλμωδίες εξαιρετικά ευρείας φωνητικής έκτασης."], "Léonin": ["Λεονίν", "Λεονίν", "Συνδέεται με τη Νοτρ-Νταμ του Παρισιού και την πρώιμη πολυφωνία."], "Pérotin": ["Περοτίν", "Περοτίν", "Συνθέτης της Νοτρ-Νταμ που επέκτεινε το όργανουμ σε τρεις και τέσσερις φωνές."], "John Koukouzeles": ["Ιωάννης Κουκουζέλης", "Κουκουζέλης", "Βυζαντινός ψάλτης και μελουργός που βοήθησε στη μεταρρύθμιση της σημειογραφίας της ψαλμωδίας στο Άγιον Όρος."], "Guillaume de Machaut": ["Γκιγιώμ ντε Μασό", "Μασό", "Ποιητής-συνθέτης και κορυφαία μορφή της Ars nova."], "Francesco Landini": ["Φραντσέσκο Λαντίνι", "Λαντίνι", "Τυφλός οργανίστας από τη Φλωρεντία και ο σημαντικότερος Ιταλός συνθέτης του αιώνα του."], "Guillaume Du Fay": ["Γκιγιώμ Ντυφαί", "Ντυφαί", "Φραγκο-φλαμανδός συνθέτης στην αυλή της Βουργουνδίας. Έγραψε λειτουργίες, μοτέτα και τραγούδια σε όλη την Ευρώπη."], "Johannes Ockeghem": ["Γιοχάνες Όκεγκεμ", "Όκεγκεμ", "Φραγκο-φλαμανδός μάστορας της μακρόσυρτης, πλεγμένης πολυφωνίας στο βασιλικό παρεκκλήσι της Γαλλίας."], "Josquin des Prez": ["Ζοσκέν ντε Πρε", "Ζοσκέν", "Ο πιο θαυμαζόμενος συνθέτης της γενιάς του, για την εκφραστική μελοποίηση του λόγου."], "Thomas Tallis": ["Τόμας Τάλις", "Τάλις", "Άγγλος συνθέτης που υπηρέτησε τέσσερις μονάρχες."], "Giovanni Pierluigi da Palestrina": ["Τζοβάνι Πιερλουίτζι ντα Παλεστρίνα", "Παλεστρίνα", "Ρωμαίος μάστορας της καθαρής, ισορροπημένης φωνητικής πολυφωνίας, που επί μακρόν θεωρήθηκε πρότυπο εκκλησιαστικού ύφους."], "Orlande de Lassus": ["Ορλάντο ντι Λάσο", "Λάσο", "Πολυγραφότατος Φραγκο-φλαμανδός συνθέτης, με έδρα κυρίως το Μόναχο."], "William Byrd": ["Γουίλιαμ Μπερντ", "Μπερντ", "Άγγλος συνθέτης που έγραψε τόσο για την καθολική όσο και για την αγγλικανική λατρεία σε μια προτεσταντική χώρα."], "Carlo Gesualdo": ["Κάρλο Τζεζουάλντο", "Τζεζουάλντο", "Πρίγκιπας της Βενόζα, με ύστερα μαδριγάλια που χρησιμοποιούν εντυπωσιακή χρωματική αρμονία."], "Claudio Monteverdi": ["Κλαούντιο Μοντεβέρντι", "Μοντεβέρντι", "Γεφύρωσε την Αναγέννηση με το Μπαρόκ και βοήθησε να διαμορφωθεί η πρώιμη όπερα."], "Gregorio Allegri": ["Γκρεγκόριο Αλλέγκρι", "Αλλέγκρι", "Ρωμαίος ιερέας και τραγουδιστής στη χορωδία του Πάπα."], "Heinrich Schütz": ["Χάινριχ Σιτς", "Σιτς", "Ο κορυφαίος Γερμανός συνθέτης πριν από τον Μπαχ. Έφερε το ιταλικό ύφος στη λουθηρανική εκκλησιαστική μουσική."], "Francesca Caccini": ["Φραντσέσκα Κατσίνι", "Κατσίνι", "Τραγουδίστρια, δασκάλα και συνθέτρια στην αυλή των Μεδίκων της Φλωρεντίας."], "Barbara Strozzi": ["Μπαρμπάρα Στρότσι", "Στρότσι", "Βενετσιάνα τραγουδίστρια και συνθέτρια που εξέδωσε ασυνήθιστα μεγάλο όγκο κοσμικής φωνητικής μουσικής."], "Henry Purcell": ["Χένρι Πέρσελ", "Πέρσελ", "Άγγλος συνθέτης του Μπαρόκ που πέθανε στα 36."], "Élisabeth Jacquet de La Guerre": ["Ελιζαμπέτ Ζακέ ντε λα Γκερ", "Ζακέ ντε λα Γκερ", "Γαλλίδα κλαβεσινίστρια και συνθέτρια, παιδί-θαύμα στην αυλή του Λουδοβίκου ΙΔ΄."], "Antonio Vivaldi": ["Αντόνιο Βιβάλντι", "Βιβάλντι", "Βενετός βιολιστής και ιερέας που έγραψε εκατοντάδες κοντσέρτα για το Ospedale della Pietà."], "Georg Philipp Telemann": ["Γκέοργκ Φίλιπ Τέλεμαν", "Τέλεμαν", "Εξαιρετικά παραγωγικός συνθέτης του Μπαρόκ, με δράση στη Φρανκφούρτη και στο Αμβούργο."], "Jean-Philippe Rameau": ["Ζαν-Φιλίπ Ραμό", "Ραμό", "Γάλλος συνθέτης όπερας και επιδραστικός θεωρητικός της μουσικής."], "Johann Sebastian Bach": ["Γιόχαν Σεμπάστιαν Μπαχ", "Ι. Σ. Μπαχ", "Οργανίστας και καντόρας στη Λειψία. Οι φούγκες και οι καντάτες του σηματοδοτούν την κορύφωση της αντίστιξης."], "George Frideric Handel": ["Γκέοργκ Φρίντριχ Χαίντελ", "Χαίντελ", "Γερμανογεννημένος συνθέτης που έκανε καριέρα στο Λονδίνο, γνωστός για την όπερα και το ορατόριο."], "Domenico Scarlatti": ["Ντομένικο Σκαρλάτι", "Σκαρλάτι", "Συνθέτης για πληκτροφόρα που υπηρέτησε τις αυλές της Πορτογαλίας και της Ισπανίας."], "Christoph Willibald Gluck": ["Κρίστοφ Βίλιμπαλντ Γκλουκ", "Γκλουκ", "Μεταρρυθμιστής της όπερας που έδωσε προτεραιότητα στο δράμα έναντι της φωνητικής επίδειξης."], "Carl Philipp Emanuel Bach": ["Κάρλ Φίλιπ Εμάνουελ Μπαχ", "Κ. Φ. Ε. Μπαχ", "Γιος του Ι. Σ. Μπαχ και ηγετική μορφή του εκφραστικού ύφους των απότομων αντιθέσεων στα μέσα του 18ου αιώνα."], "Joseph Haydn": ["Γιόζεφ Χάυντν", "Χάυντν", "Διαμόρφωσε τη συμφωνία και το κουαρτέτο εγχόρδων σε δεκαετίες στην αυλή των Εστερχάζι."], "Joseph Bologne, Chevalier de Saint-Georges": ["Ζοζέφ Μπολόν, Σεβαλιέ ντε Σαν-Ζορζ", "Σαν-Ζορζ", "Βιολιστής, μαέστρος και συνθέτης που γεννήθηκε στη Γουαδελούπη και αναγνωρίστηκε στο Παρίσι."], "Wolfgang Amadeus Mozart": ["Βόλφγκανγκ Αμαντέους Μότσαρτ", "Μότσαρτ", "Παιδί-θαύμα που έγινε μάστορας της όπερας, του κοντσέρτου και της συμφωνίας. Πέθανε στα 35."], "Ludwig van Beethoven": ["Λούντβιχ βαν Μπετόβεν", "Μπετόβεν", "Γεφύρωσε τον Κλασικισμό με τον Ρομαντισμό. Συνέχισε να συνθέτει αφού έχασε την ακοή του."], "Franz Schubert": ["Φραντς Σούμπερτ", "Σούμπερτ", "Μάστορας του γερμανικού τραγουδιού (Lied), που πέθανε στα 31."], "Hector Berlioz": ["Εκτόρ Μπερλιόζ", "Μπερλιόζ", "Γάλλος ρομαντικός που αντιμετώπισε την ορχήστρα ως μια τεράστια παλέτα χρωμάτων."], "Fanny Mendelssohn": ["Φάνι Μέντελσον", "Φάνι Μέντελσον", "Πιανίστρια και πολυγραφότατη συνθέτρια. Μερικά τραγούδια της πρωτοεμφανίστηκαν με το όνομα του αδελφού της."], "Felix Mendelssohn": ["Φέλιξ Μέντελσον", "Φέλιξ Μέντελσον", "Παιδί-θαύμα που ηγήθηκε της αναβίωσης της μουσικής του Μπαχ το 1829."], "Frédéric Chopin": ["Φρεντερίκ Σοπέν", "Σοπέν", "Πολωνογάλλος συνθέτης που έγραψε σχεδόν αποκλειστικά για πιάνο."], "Robert Schumann": ["Ρόμπερτ Σούμαν", "Ρ. Σούμαν", "Γερμανός ρομαντικός των κύκλων για πιάνο και των τραγουδιών, και οξυδερκής μουσικοκριτικός."], "Franz Liszt": ["Φραντς Λιστ", "Λιστ", "Βιρτουόζος πιανίστας που επινόησε το συμφωνικό ποίημα."], "Richard Wagner": ["Ρίχαρντ Βάγκνερ", "Βάγκνερ", "Αναπλαισίωσε την όπερα ως μουσικό δράμα και έχτισε για αυτό το θέατρο της Μπαϊρόιτ."], "Giuseppe Verdi": ["Τζουζέπε Βέρντι", "Βέρντι", "Κυρίαρχος Ιταλός συνθέτης όπερας του 19ου αιώνα."], "Clara Schumann": ["Κλάρα Σούμαν", "Κλάρα Σούμαν", "Συναυλιακή πιανίστρια για πάνω από εξήντα χρόνια και συνθέτρια. Υποστήριξε τη μουσική του Μπραμς και του συζύγου της."], "Johannes Brahms": ["Γιοχάνες Μπραμς", "Μπραμς", "Μετέφερε τις κλασικές φόρμες στη ρομαντική εποχή."], "Modest Mussorgsky": ["Μοντέστ Μουσόργκσκι", "Μουσόργκσκι", "Ρώσος συνθέτης γήινης όπερας, με μελωδία που πλησιάζει τον προφορικό λόγο."], "Pyotr Ilyich Tchaikovsky": ["Πιοτρ Ίλιτς Τσαϊκόφσκι", "Τσαϊκόφσκι", "Ρώσος ρομαντικός γνωστός για τα μπαλέτα, τις συμφωνίες και τα κοντσέρτα του."], "Antonín Dvořák": ["Αντονίν Ντβόρζακ", "Ντβόρζακ", "Τσέχος συνθέτης που αντλούσε από τη λαϊκή μουσική και πέρασε τρία χρόνια στις Ηνωμένες Πολιτείες."], "Edvard Grieg": ["Έντβαρντ Γκριγκ", "Γκριγκ", "Νορβηγός συνθέτης που έδωσε στην εθνική λαϊκή μουσική θέση στη συναυλιακή ζωή."], "Chiquinha Gonzaga": ["Σικίνια Γκονζάγκα", "Γκονζάγκα", "Βραζιλιάνα πιανίστρια, μαέστρος και συνθέτρια δημοφιλούς μουσικής και οπερέτας."], "Ethel Smyth": ["Έθελ Σμιθ", "Σμιθ", "Αγγλίδα συνθέτρια και σουφραζέτα."], "Gustav Mahler": ["Γκούσταβ Μάλερ", "Μάλερ", "Έγραψε τεράστιες συμφωνίες που χωρούν λαϊκό τραγούδι, πένθιμο εμβατήριο και κοσμικά ερωτήματα."], "Claude Debussy": ["Κλοντ Ντεμπισί", "Ντεμπισί", "Γάλλος συνθέτης που χαλάρωσε την κλασική αρμονία υπέρ του χρώματος και της ατμόσφαιρας."], "Richard Strauss": ["Ρίχαρντ Στράους", "Ρ. Στράους", "Γερμανός μάστορας του συμφωνικού ποιήματος και της όπερας."], "Jean Sibelius": ["Γιαν Σιμπέλιους", "Σιμπέλιους", "Φινλανδός συνθέτης του οποίου η μουσική έγινε σύμβολο εθνικής ταυτότητας."], "Erik Satie": ["Ερίκ Σατί", "Σατί", "Εκκεντρικός Παριζιάνος γνωστός για λιτά, ήσυχα κομμάτια για πιάνο."], "Amy Beach": ["Έιμι Μπιτς", "Μπιτς", "Αμερικανίδα πιανίστρια και πρωτοπόρος συνθέτρια έργων μεγάλης κλίμακας."], "Ralph Vaughan Williams": ["Ραλφ Βον Ουίλιαμς", "Βον Ουίλιαμς", "Άγγλος συνθέτης που αντλούσε από το λαϊκό τραγούδι και τη μουσική της εποχής των Τυδώρ."], "Sergei Rachmaninoff": ["Σεργκέι Ραχμάνινοφ", "Ραχμάνινοφ", "Ρώσος πιανίστας-συνθέτης που έφυγε από τη Ρωσία το 1917."], "Charles Ives": ["Τσαρλς Άιβς", "Άιβς", "Ασφαλιστής που έγραφε πειραματική μουσική με ύμνους, εμβατήρια και συγκρουόμενες τονικότητες."], "Arnold Schoenberg": ["Άρνολντ Σένμπεργκ", "Σένμπεργκ", "Απομακρύνθηκε από την τονικότητα και επινόησε τη μέθοδο των δώδεκα φθόγγων. Αναγκάστηκε σε εξορία το 1933."], "Maurice Ravel": ["Μορίς Ραβέλ", "Ραβέλ", "Γάλλος συνθέτης ακριβούς τεχνικής και πλούσιου ορχηστρικού χρώματος."], "Samuel Coleridge-Taylor": ["Σάμιουελ Κόλριτζ-Τέιλορ", "Κόλριτζ-Τέιλορ", "Άγγλος συνθέτης αφρικανικής καταγωγής, πολύ δημοφιλής στην εποχή του."], "Béla Bartók": ["Μπέλα Μπάρτοκ", "Μπάρτοκ", "Συγκέντρωσε λαϊκή μουσική από την Ανατολική Ευρώπη και την ενσωμάτωσε σε μια σύγχρονη γλώσσα."], "Igor Stravinsky": ["Ίγκορ Στραβίνσκι", "Στραβίνσκι", "Ρωσογεννημένος συνθέτης που επανεφηύρε τον εαυτό του σε διάφορες δεκαετίες και ύφη."], "Anton Webern": ["Άντον Βέμπερν", "Βέμπερν", "Μαθητής του Σένμπεργκ με μουσική συμπυκνωμένη, ήσυχη και ακριβή."], "Alban Berg": ["Άλμπαν Μπεργκ", "Μπεργκ", "Μαθητής του Σένμπεργκ που συνδύασε τη γραφή δώδεκα φθόγγων με ρομαντική έκφραση."], "Rebecca Clarke": ["Ρεμπέκα Κλαρκ", "Κλαρκ", "Βρετανοαμερικανίδα βιολίστρια και συνθέτρια."], "Florence Price": ["Φλόρενς Πράις", "Πράις", "Αμερικανίδα συνθέτρια που το 1933 έγινε η πρώτη Μαύρη γυναίκα με έργο της να παίζεται από μεγάλη αμερικανική ορχήστρα."], "Heitor Villa-Lobos": ["Εϊτόρ Βίλα-Λόμπος", "Βίλα-Λόμπος", "Βραζιλιάνος συνθέτης που συνέδεσε λαϊκά και δημοφιλή ιδιώματα με την κλασική φόρμα."], "Nadia Boulanger": ["Ναντιά Μπουλανζέ", "Ναντιά Μπουλανζέ", "Συνθέτρια και θρυλική δασκάλα των Κόπλαντ, Γκλας, Πιατσόλα και πολλών άλλων."], "Sergei Prokofiev": ["Σεργκέι Προκόφιεφ", "Προκόφιεφ", "Ρώσος συνθέτης οξείας ευφυΐας και λυρισμού που εργάστηκε τόσο στη Δύση όσο και στην ΕΣΣΔ."], "Lili Boulanger": ["Λιλί Μπουλανζέ", "Λιλί Μπουλανζέ", "Η πρώτη γυναίκα που κέρδισε το Prix de Rome συνθέσεως, το 1913. Πέθανε στα 24."], "William Grant Still": ["Γουίλιαμ Γκραντ Στιλ", "Γκραντ Στιλ", "Αποκαλούμενος κοσμήτορας των Αφροαμερικανών συνθετών."], "Aaron Copland": ["Άαρον Κόπλαντ", "Κόπλαντ", "Αμερικανός συνθέτης ανοιχτού, απλού ήχου."], "Ruth Crawford Seeger": ["Ρουθ Κρόφορντ Σίγκερ", "Κρόφορντ Σίγκερ", "Αμερικανίδα μοντερνίστρια γνωστή για την παράφωνη αντίστιξη και αργότερα για τις καταγραφές λαϊκών τραγουδιών."], "Nikos Skalkottas": ["Νίκος Σκαλκώτας", "Σκαλκώτας", "Έλληνας συνθέτης και μαθητής του Σένμπεργκ που συνέδεσε τη γραφή δώδεκα φθόγγων με ελληνικούς χορευτικούς ρυθμούς."], "Dmitri Shostakovich": ["Ντμίτρι Σοστακόβιτς", "Σοστακόβιτς", "Σοβιετικός συνθέτης δεκαπέντε συμφωνιών και δεκαπέντε κουαρτέτων εγχόρδων, γραμμένων υπό πολιτική πίεση."], "Olivier Messiaen": ["Ολιβιέ Μεσιάν", "Μεσιάν", "Γάλλος συνθέτης του κελαηδίσματος των πουλιών, του ρυθμού και του χρώματος, διαμορφωμένος από την καθολική του πίστη."], "Grażyna Bacewicz": ["Γκραζίνα Μπατσέβιτς", "Μπατσέβιτς", "Πολωνή βιολίστρια και συνθέτρια, από τις κορυφαίες της γενιάς της στην Πολωνία."], "John Cage": ["Τζον Κέιτζ", "Κέιτζ", "Άνοιξε τη μουσική στην τύχη και τη σιωπή."], "Benjamin Britten": ["Μπέντζαμιν Μπρίτεν", "Μπρίτεν", "Άγγλος συνθέτης όπερας, τραγουδιού και χορωδιακής μουσικής."], "Margaret Bonds": ["Μάργκαρετ Μποντς", "Μποντς", "Πιανίστρια και συνθέτρια από το Σικάγο που μελοποίησε ποιήματα του Λάνγκστον Χιουζ."], "Alberto Ginastera": ["Αλμπέρτο Χιναστέρα", "Χιναστέρα", "Αργεντινός συνθέτης που συνέδεσε αργεντίνικους λαϊκούς ρυθμούς με μοντερνιστική τεχνική."], "Iannis Xenakis": ["Ιάννης Ξενάκης", "Ξενάκης", "Ελληνογάλλος συνθέτης και αρχιτέκτονας που χρησιμοποίησε τα μαθηματικά και τις πιθανότητες στις παρτιτούρες του."], "György Ligeti": ["Γκιόργκι Λίγκετι", "Λίγκετι", "Ούγγρος συνθέτης λαμπερών, αργά μεταβαλλόμενων υφών."], "Mikis Theodorakis": ["Μίκης Θεοδωράκης", "Θεοδωράκης", "Έλληνας συνθέτης συμφωνικών έργων, μουσικής για τον κινηματογράφο και τραγουδιών δεμένων με την ελληνική πολιτική ζωή."], "Manos Hadjidakis": ["Μάνος Χατζιδάκις", "Χατζιδάκις", "Έλληνας συνθέτης που κέρδισε Όσκαρ το 1960."], "Pierre Boulez": ["Πιερ Μπουλέζ", "Μπουλέζ", "Γάλλος συνθέτης και μαέστρος, κορυφαία φωνή της μεταπολεμικής πρωτοπορίας."], "Karlheinz Stockhausen": ["Κάρλχαϊντς Στοκχάουζεν", "Στοκχάουζεν", "Γερμανός πρωτοπόρος της ηλεκτρονικής και χωρικής μουσικής."], "Tōru Takemitsu": ["Τόρου Τακεμίτσου", "Τακεμίτσου", "Ιάπωνας συνθέτης που συνδύασε τον δυτικό μοντερνισμό με τον ιαπωνικό ήχο και τη σιωπή."], "Sofia Gubaidulina": ["Σοφία Γκουμπαϊντούλινα", "Γκουμπαϊντούλινα", "Ρωσοταταρίδα συνθέτρια πνευματικών έργων με ασυνήθιστα ηχοχρώματα."], "Pauline Oliveros": ["Πολίν Ολιβέρος", "Ολιβέρος", "Αμερικανίδα συνθέτρια και ακορντεονίστρια που ανέπτυξε το Deep Listening."], "Krzysztof Penderecki": ["Κρίστοφ Πεντερέτσκι", "Πεντερέτσκι", "Πολωνός συνθέτης που πέρασε από πυκνά σμήνη ήχου σε ένα ύστερο ρομαντικό ύφος."], "Terry Riley": ["Τέρι Ράιλι", "Ράιλι", "Αμερικανός πρωτοπόρος του μινιμαλισμού."], "Arvo Pärt": ["Άρβο Περτ", "Περτ", "Εσθονός συνθέτης αραιής μουσικής tintinnabuli, σαν καμπανάκια."], "Steve Reich": ["Στιβ Ράιχ", "Ράιχ", "Αμερικανός μινιμαλιστής που χτίζει μουσική από επαναλαμβανόμενα μοτίβα που ξεφεύγουν από τη φάση."], "Philip Glass": ["Φίλιπ Γκλας", "Γκλας", "Αμερικανός συνθέτης μινιμαλιστικών όπερων, συμφωνιών και μουσικής για τον κινηματογράφο."], "Julius Eastman": ["Τζούλιους Ίστμαν", "Ίστμαν", "Αμερικανός συνθέτης, πιανίστας και τραγουδιστής, με μινιμαλιστικά έργα που αγνοήθηκαν σε μεγάλο βαθμό έως την πρόσφατη αναβίωσή τους."], "Meredith Monk": ["Μέρεντιθ Μονκ", "Μονκ", "Αμερικανίδα συνθέτρια, τραγουδίστρια και χορογράφος γνωστή για τις εκτεταμένες φωνητικές τεχνικές."], "Kaija Saariaho": ["Κάια Σααριάχο", "Σααριάχο", "Φινλανδή συνθέτρια φωτεινών, φασματικών ορχηστρικών και οπερατικών έργων."], "Judith Weir": ["Τζούντιθ Γουίρ", "Γουίρ", "Σκωτσέζα-Βρετανίδα συνθέτρια που διετέλεσε Master of the Queen's και στη συνέχεια του King's Music από το 2014 έως το 2024."], "Tan Dun": ["Ταν Ντουν", "Ταν Ντουν", "Κινέζος συνθέτης που δουλεύει με ορχήστρα, τελετουργία, νερό και χαρτί."], "Errollyn Wallen": ["Έρολιν Γουάλεν", "Γουάλεν", "Βρετανίδα συνθέτρια, τραγουδίστρια και πιανίστρια γεννημένη στο Μπελίζ, που δραστηριοποιείται στην όπερα, το τραγούδι και την ποπ."], "Julia Wolfe": ["Τζούλια Γουλφ", "Γουλφ", "Αμερικανίδα συνθέτρια βραβευμένη με Πούλιτζερ και συνιδρύτρια των Bang on a Can."], "Unsuk Chin": ["Ουνσούκ Τσιν", "Τσιν", "Συνθέτρια γεννημένη στην Κορέα με έδρα το Βερολίνο, με περίτεχνη, πολύχρωμη ορχηστρική και οπερατική μουσική."], "Thomas Adès": ["Τόμας Άντες", "Άντες", "Βρετανός συνθέτης, πιανίστας και μαέστρος."], "Anna Thorvaldsdóttir": ["Άνα Θορβαλντσντότιρ", "Θορβαλντσντότιρ", "Ισλανδή συνθέτρια απέραντων, ατμοσφαιρικών ορχηστρικών τοπίων."], "Missy Mazzoli": ["Μίσι Μαντσόλι", "Μαντσόλι", "Αμερικανίδα συνθέτρια όπερας και μουσικής δωματίου, με δικό της σύνολο, τους Victoire."], "Caroline Shaw": ["Κάρολαϊν Σο", "Κάρολαϊν Σο", "Αμερικανίδα συνθέτρια, βιολίστρια και τραγουδίστρια. Στα 30 έγινε η νεότερη νικήτρια του βραβείου Πούλιτζερ μουσικής."], "Hildur Guðnadóttir": ["Χίλντουρ Γκουντναντότιρ", "Γκουντναντότιρ", "Ισλανδή τσελίστρια και συνθέτρια που κέρδισε Όσκαρ για μουσική ταινίας."], "Scott Joplin": ["Σκοτ Τζόπλιν", "Τζόπλιν", "Αμερικανός πιανίστας και συνθέτης, γνωστός ως ο Βασιλιάς του Ράγκταϊμ. Τα ράγκταϊμ του άνοιξαν τον δρόμο για την τζαζ."], "Jelly Roll Morton": ["Τζέλι Ρολ Μόρτον", "Μόρτον", "Πιανίστας και συνθέτης από τη Νέα Ορλεάνη, που έγραψε μερικές από τις πρώτες γραπτές μουσικές της τζαζ."], "George Gershwin": ["Τζορτζ Γκέρσουιν", "Γκέρσουιν", "Αμερικανός συνθέτης που έφερε την τζαζ στην αίθουσα συναυλιών και στη σκηνή του Μπρόντγουεϊ."], "Duke Ellington": ["Ντιουκ Έλινγκτον", "Έλινγκτον", "Αρχηγός ορχήστρας, πιανίστας και συνθέτης που έγραψε πάνω από χίλια έργα, από τραγούδια έως μακρές σουίτες."], "Louis Armstrong": ["Λούις Άρμστρονγκ", "Άρμστρονγκ", "Τρομπετίστας και τραγουδιστής από τη Νέα Ορλεάνη, του οποίου τα σόλο έκαναν τον αυτοσχεδιασμό καρδιά της τζαζ."], "Count Basie": ["Κάουντ Μπέιζι", "Μπέιζι", "Πιανίστας και αρχηγός ορχήστρας, η ορχήστρα του οποίου όρισε ένα λιτό, ορμητικό στιλ σουίνγκ."], "Mary Lou Williams": ["Μέρι Λου Ουίλιαμς", "Μέρι Λου Ουίλιαμς", "Πιανίστρια, ενορχηστρώτρια και συνθέτρια που διέσχισε κάθε εποχή της τζαζ, από το σουίνγκ έως το μπιμπόπ και πέρα."], "Billy Strayhorn": ["Μπίλι Στρέιχορν", "Στρέιχορν", "Συνθέτης και ενορχηστρωτής πίσω από το Take the A Train και μεγάλο μέρος του ύστερου ήχου του Έλινγκτον."], "Thelonious Monk": ["Θελόνιους Μονκ", "Θελόνιους Μονκ", "Πιανίστας και συνθέτης γωνιωδών, λιτών έργων με εντυπωσιακές σιωπές."], "Dizzy Gillespie": ["Ντίζι Γκιλέσπι", "Γκιλέσπι", "Τρομπετίστας και συνθέτης που βοήθησε να δημιουργηθεί το μπιμπόπ και έφερε αφροκουβανικούς ρυθμούς στην τζαζ."], "Charlie Parker": ["Τσάρλι Πάρκερ", "Πάρκερ", "Άλτο σαξοφωνίστας και ένας από τους θεμελιωτές του μπιμπόπ, γνωστός για τις γρήγορες, περίπλοκες γραμμές του."], "Dave Brubeck": ["Ντέιβ Μπρούμπεκ", "Μπρούμπεκ", "Αμερικανός πιανίστας και συνθέτης που εξερεύνησε ασυνήθιστες χρονικές ενδείξεις."], "Charles Mingus": ["Τσαρλς Μίνγκους", "Μίνγκους", "Μπασίστας και συνθέτης που συνδύασε γκόσπελ, μπλουζ και γραπτές παρτιτούρες με έντονο συλλογικό αυτοσχεδιασμό."], "Tito Puente": ["Τίτο Πουέντε", "Πουέντε", "Κρουστός, αρχηγός ορχήστρας και συνθέτης γεννημένος στη Νέα Υόρκη, γνωστός για το μάμπο και τη λατινική τζαζ."], "Miles Davis": ["Μάιλς Ντέιβις", "Ντέιβις", "Τρομπετίστας και αρχηγός ορχήστρας που άλλαζε διαρκώς την πορεία της τζαζ, από το κουλ έως το μοντάλ και το φιούζιον."], "John Coltrane": ["Τζον Κόλτρεϊν", "Τζον Κόλτρεϊν", "Σαξοφωνίστας και συνθέτης, του οποίου τα μακρά, αναζητητικά έργα έκαναν την τζαζ πνευματική μουσική."], "Bill Evans": ["Μπιλ Έβανς", "Έβανς", "Πιανίστας και συνθέτης λεπτής, πλούσιας αρμονίας."], "Toshiko Akiyoshi": ["Τοσίκο Ακιγιόσι", "Ακιγιόσι", "Ιαπωνοαμερικανίδα πιανίστρια, συνθέτρια και αρχηγός ορχήστρας που έγραφε για τη δική της μεγάλη μπάντα."], "Ornette Coleman": ["Ορνέτ Κόλμαν", "Κόλμαν", "Σαξοφωνίστας και συνθέτης που ελευθέρωσε την τζαζ από τις σταθερές αρμονικές πορείες."], "Wayne Shorter": ["Γουέιν Σόρτερ", "Σόρτερ", "Σαξοφωνίστας και συνθέτης περίπλοκων, αναζητητικών έργων για τον Μάιλς Ντέιβις, τους Weather Report και τα δικά του σχήματα."], "Carla Bley": ["Κάρλα Μπλέι", "Μπλέι", "Αμερικανίδα συνθέτρια, πιανίστρια και αρχηγός ορχήστρας που έγραφε για μεγάλα και μικρά σύνολα με ξερό χιούμορ."], "Alice Coltrane": ["Άλις Κόλτρεϊν", "Άλις Κόλτρεϊν", "Πιανίστρια, αρπίστρια και συνθέτρια που συνέδεσε την τζαζ με την ινδική λατρευτική μουσική."], "Herbie Hancock": ["Χέρμπι Χάνκοκ", "Χάνκοκ", "Αμερικανός πιανίστας και συνθέτης που πέρασε από το χαρντ μποπ στο φανκ και στην ηλεκτρονική τζαζ."], "Maria Schneider": ["Μαρία Σνάιντερ", "Σνάιντερ", "Αμερικανίδα συνθέτρια και αρχηγός ορχήστρας, με πολύχρωμη τζαζ για μεγάλο σύνολο."], "Esperanza Spalding": ["Εσπεράνσα Σπάλντινγκ", "Σπάλντινγκ", "Αμερικανίδα μπασίστρια, τραγουδίστρια και συνθέτρια που διασχίζει την τζαζ, τη σόουλ και τη μουσική δωματίου."], "Faidros Kavallaris": ["Φαίδρος Καβαλλάρης", "Καβαλλάρης", "Κύπριος συνθέτης τραγουδιών, μουσικής για πιάνο και για το θέατρο, με έμπνευση από την κυπριακή παράδοση και την αρχαία ελληνική ποίηση."], "Raquel García-Tomás": ["Ρακέλ Γκαρθία-Τομάς", "Γκαρθία-Τομάς", "Συνθέτρια από τη Βαρκελώνη που γράφει όπερα και έργα για τη σκηνή, με έμφαση στη συνεργασία ανάμεσα στις τέχνες."], "Andys Skordis": ["Άντης Σκορδής", "Σκορδής", "Κύπριος συνθέτης γεννημένος στη Λευκωσία, που γράφει όπερα, ορχηστρική και μουσική δωματίου και έργα για γκάμελαν."], "Quincy Jones": ["Κουίνσι Τζόουνς", "Κουίνσι Τζόουνς", "Αμερικανός συνθέτης, ενορχηστρωτής και παραγωγός που κινήθηκε ανάμεσα στην τζαζ, τη μουσική για τον κινηματογράφο και την ποπ."]};
+var GRE={"Beginnings of jazz":["Οι απαρχές της τζαζ","Η τζαζ διαμορφώνεται στη Νέα Ορλεάνη, με ρίζες στο μπλουζ, το ράγκταϊμ και τις χάλκινες μπάντες."],"William Shakespeare":["Ουίλιαμ Σαίξπηρ","Άγγλος θεατρικός συγγραφέας και ποιητής (1564–1616). Τα έργα του είναι γεμάτα τραγούδια και οι στίχοι του μελοποιούνται αδιάκοπα έως σήμερα."],"Johann Sebastian Bach": ["Γιόχαν Σεμπάστιαν Μπαχ", "Οργανίστας και καντόρας στη Λειψία. Οι φούγκες και οι καντάτες του σηματοδοτούν την κορύφωση της αντίστιξης."],"American Declaration of Independence": ["Αμερικανική Διακήρυξη της Ανεξαρτησίας", "Οι δεκατρείς αποικίες διακηρύσσουν την ανεξαρτησία τους από τη Βρετανία."], "Napoleon crowns himself emperor": ["Ο Ναπολέων στέφει τον εαυτό του αυτοκράτορα", "Ο Ναπολέων στέφει τον εαυτό του αυτοκράτορα των Γάλλων στη Νοτρ-Νταμ. Λέγεται ότι ο Μπετόβεν έσβησε την αφιέρωσή του προς τον Ναπολέοντα στην Ηρωική Συμφωνία."], "First Moon landing": ["Η πρώτη προσελήνωση", "Το Απόλλων 11 προσεληνώνεται και ο Νιλ Άρμστρονγκ με τον Μπαζ Όλντριν περπατούν στην επιφάνειά της."],"Kassia":["Κασσιανή","Βυζαντινή ηγουμένη και ποιήτρια, της οποίας οι ύμνοι ψάλλονται ακόμη στην ορθόδοξη λατρεία. Μία από τις πρώτες γυναίκες των οποίων η μουσική σώζεται."],"Earliest handwritten music notation":["Πρώτη χειρόγραφη μουσική σημειογραφία","Τα χειρόγραφα της ψαλμωδίας αρχίζουν να φέρουν νεύματα, μικρά σημάδια πάνω από τις λέξεις που σχεδιάζουν την άνοδο και την πτώση της μελωδίας. Τα παλαιότερα σωζόμενα παραδείγματα χρονολογούνται από τον 9ο αιώνα."],"Charlemagne crowned emperor": ["Στέψη του Καρλομάγνου ως αυτοκράτορα", "Η αυλή του προώθησε τη ρωμαϊκή ψαλμωδία στα φραγκικά εδάφη, ένα βήμα προς το γρηγοριανό μέλος όπως το γνωρίζουμε.", "Ο Καρλομάγνος προωθεί τη ρωμαϊκή ψαλμωδία στα φραγκικά εδάφη"], "Black Death reaches Europe": ["Ο Μαύρος Θάνατος φτάνει στην Ευρώπη", "Η πανώλη σκοτώνει μεγάλο μέρος του πληθυσμού τα επόμενα χρόνια."], "Fall of Constantinople": ["Άλωση της Κωνσταντινούπολης", "Οι Οθωμανοί βάζουν τέλος στη Βυζαντινή Αυτοκρατορία και Έλληνες λόγιοι μετακινούνται προς τη Δύση."], "Gutenberg Bible": ["Η Βίβλος του Γουτεμβέργιου", "Η τυπογραφία με κινητά στοιχεία φτάνει στην Ευρώπη και σύντομα εφαρμόζεται και στη μουσική.", "Κινητή τυπογραφία"], "French Revolution": ["Γαλλική Επανάσταση", "Η αριστοκρατική χορηγία εξασθενεί και αυξάνονται οι δημόσιες συναυλίες και οι εκδόσεις."], "Edison's phonograph": ["Ο φωνογράφος του Έντισον", "Η πρώτη συσκευή που ηχογραφεί και αναπαράγει ήχο."], "First World War begins": ["Ξεκινά ο Α΄ Παγκόσμιος Πόλεμος", "Μια γενιά Ευρωπαίων συνθετών διαταράσσεται και κάποιοι χάνονται."], "Second World War begins": ["Ξεκινά ο Β΄ Παγκόσμιος Πόλεμος", "Συνθέτες σε όλη την Ευρώπη εκτοπίζονται, φυλακίζονται ή σκοτώνονται."], "Fall of the Berlin Wall": ["Πτώση του Τείχους του Βερολίνου", "Ανοίγει η ανταλλαγή ανάμεσα σε μουσικούς της Ανατολικής και της Δυτικής Ευρώπης."]};
+var FEM=["Elizabeth Maconchy","Nicola LeFanu","Kassia", "Hildegard of Bingen", "Francesca Caccini", "Barbara Strozzi", "Élisabeth Jacquet de La Guerre", "Fanny Mendelssohn", "Clara Schumann", "Chiquinha Gonzaga", "Ethel Smyth", "Amy Beach", "Rebecca Clarke", "Florence Price", "Nadia Boulanger", "Lili Boulanger", "Ruth Crawford Seeger", "Grażyna Bacewicz", "Margaret Bonds", "Sofia Gubaidulina", "Pauline Oliveros", "Meredith Monk", "Kaija Saariaho", "Judith Weir", "Errollyn Wallen", "Julia Wolfe", "Unsuk Chin", "Anna Thorvaldsdóttir", "Missy Mazzoli", "Caroline Shaw", "Hildur Guðnadóttir", "Raquel García-Tomás", "Mary Lou Williams", "Toshiko Akiyoshi", "Carla Bley", "Alice Coltrane", "Maria Schneider", "Esperanza Spalding"];
+var UI={"share": ["Share timeline", "Κοινοποίηση χρονολογίου"], "shareDone": ["Link copied. Anyone who opens it sees what you chose and pinned, and can keep adding their own.", "Ο σύνδεσμος αντιγράφηκε. Όποιος τον ανοίξει βλέπει ό,τι επέλεξες και κατέγραψες και μπορεί να προσθέσει δικά του."], "shareSel": ["Select the link below and copy it.", "Επίλεξε τον σύνδεσμο παρακάτω και αντίγραψέ τον."], "fn": ["* We are focusing on Composers who follow the Western Classical traditions or have been adjacent to them at some point in their lives. Have we missed a composer? Send us a suggestion via the suggestion box. Note, the composers need not be from so called Western Countries", "* Επικεντρωνόμαστε σε συνθέτες που ακολουθούν τις παραδόσεις της Δυτικής Κλασικής μουσικής ή που υπήρξαν κοντά σε αυτές κάποια στιγμή της ζωής τους. Μας ξέφυγε κάποιος συνθέτης; Στείλε μας πρόταση μέσω του πλαισίου προτάσεων. Σημείωση: οι συνθέτες δεν χρειάζεται να προέρχονται από τις λεγόμενες δυτικές χώρες."], "kindOwn": ["Your composer", "Ο συνθέτης σου"], "pinH1": ["Add an event", "Πρόσθεσε γεγονός"], "pinH2": ["Add a composer", "Πρόσθεσε συνθέτη"], "ownN": ["Composer's name", "Όνομα συνθέτη"], "ownB": ["Born (year)", "Γεννήθηκε (έτος)"], "ownD": ["Died (empty if living)", "Πέθανε (κενό αν ζει)"], "ownGo": ["Add composer", "Προσθήκη συνθέτη"], "pinBtn": ["Add to my timeline", "Πρόσθεσε στο χρονολόγιό μου"], "sugH": ["Suggestions and corrections", "Προτάσεις και διορθώσεις"], "sugP": ["Living composers are included on public information. To correct or remove an entry, use the contact form.", "Οι εν ζωή συνθέτες περιλαμβάνονται με βάση δημόσιες πληροφορίες. Για να διορθώσεις ή να αφαιρέσεις μια καταχώριση, χρησιμοποίησε τη φόρμα επικοινωνίας."], "sugN": ["Name (composer, or yourself)", "Όνομα (συνθέτη ή δικό σου)"], "sugY": ["Years of birth and death, if adding a composer", "Έτη γέννησης και θανάτου, αν προσθέτεις συνθέτη"], "sugW": ["Details", "Λεπτομέρειες"], "sugGo": ["Send", "Αποστολή"], "sugDone": ["Copied. Paste it into a message to the site's owner.", "Αντιγράφηκε. Επικόλλησέ την σε ένα μήνυμα προς τον ιδιοκτήτη του ιστότοπου."], "sugSel": ["Select the text below and copy it.", "Επίλεξε το κείμενο παρακάτω και αντίγραψέ το."], "sugSend": ["Send it", "Αποστολή"], "about": ["About", "Σχετικά"], "barLab": ["Controls", "Επιλογές"], "sub": ["", "Χρονολόγιο Συνθετών"], "title": ["Composer Timeline", "Composer Timeline"], "kick": ["Western notated music · c. 500 to today", "Δυτική γραπτή μουσική · περ. 500 έως σήμερα"], "h1": ["Composer <em>Timeline</em>", "Composer <em>Timeline</em>"], "lede": ["A visual aid for Music History.", "Ένα οπτικό βοήθημα για την Ιστορία της Μουσικής."], "qlab": ["Add a composer to compare, or find an event", "Πρόσθεσε συνθέτη για σύγκριση ή βρες ένα γεγονός"], "qph": ["Find composer / event", "Βρες συνθέτη / γεγονός"], "ball": ["Browse composers", "Περιήγηση συνθετών"], "zoomG": ["Zoom", "Ζουμ"], "zout": ["Zoom out", "Σμίκρυνση"], "zin": ["Zoom in", "Μεγέθυνση"], "zr": ["Zoom level", "Επίπεδο ζουμ"], "dirG": ["Direction of the line", "Κατεύθυνση της γραμμής"], "dh": ["Horizontal", "Οριζόντια"], "dv": ["Vertical", "Κάθετα"], "pinYl": ["Year", "Έτος"], "pinTl": ["Your event", "Το γεγονός σου"], "pinTph": ["Title", "Τίτλος"], "pinPick": ["Pick on the line", "Επιλογή στη γραμμή"], "pinGo": ["Add", "Προσθήκη"], "pinNote": ["Save link to save timeline", "Αποθήκευσε τον σύνδεσμο για να αποθηκεύσεις το χρονολόγιο"], "pickNote": ["Now click the line where your event belongs.", "Κάνε κλικ στη γραμμή εκεί που ανήκει το γεγονός σου."], "extended": ["The line now reaches ", "Η γραμμή φτάνει πλέον έως το "], "jump": ["Jump to", "Μετάβαση σε"], "jumpG": ["Jump to a period", "Μετάβαση σε περίοδο"], "hint": ["Pinch, double-click or Ctrl + scroll to zoom. Press Esc or × to close the side panel.", "Τσίμπημα, διπλό κλικ ή Ctrl + κύλιση για ζουμ. Πάτησε Esc ή × για να κλείσεις το πλαϊνό πάνελ."], "vpA": ["Timeline. Click the line at a year to see who was alive. Press plus or minus to zoom.", "Χρονολόγιο. Κάνε κλικ στη γραμμή σε ένα έτος για να δεις ποιοι ζούσαν. Πάτησε συν ή πλην για ζουμ."], "pinBoxA": ["Your pins", "Οι καρφίτσες σου"], "shX": ["Close panel", "Κλείσιμο πάνελ"], "sheetA": ["Details", "Λεπτομέρειες"], "cmpA": ["Composers being compared", "Συνθέτες σε σύγκριση"], "cmpClear": ["Clear all", "Καθαρισμός"], "show": ["Show", "Εμφάνιση"], "gAria": ["Filter composers by gender", "Φίλτρο συνθετών ανά φύλο"], "gAll": ["All", "Όλοι"], "gF": ["Women", "Γυναίκες"], "gM": ["Men", "Άνδρες"], "gN": ["Non-binary", "Μη δυαδικοί"], "emptyN": ["No composers in this list are recorded as non-binary yet.", "Κανένας συνθέτης της λίστας δεν έχει καταχωριστεί ακόμη ως μη δυαδικός."], "emptyF": ["No composers match this filter here.", "Κανένας συνθέτης δεν ταιριάζει με το φίλτρο εδώ."], "dropped": ["Composers outside the current filter were removed from the comparison.", "Οι συνθέτες εκτός του τρέχοντος φίλτρου αφαιρέθηκαν από τη σύγκριση."], "kindC": ["Composer", "Συνθέτης"], "kindCf": ["Composer", "Συνθέτρια"], "kindCn": ["Composer", "Συνθέτης/τρια"], "kindE": ["Event", "Γεγονός"], "kindPin": ["Your pin", "Η καρφίτσα σου"], "pinText": ["A pin added on this page. Copy the share link to keep it.", "Καρφίτσα που προστέθηκε σε αυτή τη σελίδα. Αντίγραψε τον σύνδεσμο κοινοποίησης για να διατηρηθεί."], "lgC": ["Composer", "Συνθέτης"], "lgE": ["Historical event", "Ιστορικό γεγονός"], "lgT": ["Show or hide historical events", "Εμφάνιση ή απόκρυψη ιστορικών γεγονότων"], "helpB": ["How to use this timeline", "Πως χρησιμοποιείται το χρονολόγιο"], "navB": ["Show", "Εμφάνιση"], "linkRead": ["Wikipedia", "Βικιπαίδεια"], "linkCopied": ["Link copied. Paste it in your browser", "Ο σύνδεσμος αντιγράφηκε. Επικόλλησέ τον στο πρόγραμμα περιήγησης"], "linkSearch": ["Wikipedia", "Βικιπαίδεια"], "b": ["b. ", "γ. "], "c": ["c. ", "περ. "], "note1": ["Add up to five more from the year list or the search box.", "Πρόσθεσε έως πέντε ακόμη από τη λίστα του έτους ή την αναζήτηση."], "noteFull": ["Six is the limit. Remove one to add another.", "Το όριο είναι έξι. Αφαίρεσε έναν για να προσθέσεις άλλον."], "limit": ["You can compare up to 6 composers. Remove one to add another.", "Μπορείς να συγκρίνεις έως 6 συνθέτες. Αφαίρεσε έναν για να προσθέσεις άλλον."], "cmpBtn": ["Comparing ", "Σύγκριση "], "cmpOf1": ["Comparing ", "Σύγκριση "], "cmpOf2": [" of ", " από "], "pillA": [". Show details and go to their lifespan.", ". Εμφάνιση λεπτομερειών και μετάβαση στη διάρκεια ζωής."], "rmA": ["Remove from the comparison: ", "Αφαίρεση από τη σύγκριση: "], "born": ["Born ", "Γεννήθηκαν από το "], "bornS": ["s", ""], "allC": ["All composers · ", "Όλοι οι συνθέτες · "], "aliveOne": [" composer alive", " συνθέτης εν ζωή"], "aliveMany": [" composers alive", " συνθέτες εν ζωή"], "none": [" · no composers in this list yet", " · κανένας συνθέτης στη λίστα ακόμη"], "hintList": ["Hover a composer for a short note. Click to add or remove them from the comparison.", "Πέρασε το ποντίκι πάνω από έναν συνθέτη για μια σύντομη σημείωση. Κάνε κλικ για να τον προσθέσεις ή να τον αφαιρέσεις από τη σύγκριση."], "hintLine": ["Click the line at a year to see who was alive.", "Κάνε κλικ στη γραμμή σε ένα έτος για να δεις ποιοι ζούσαν."], "evA": [". Opens details.", ". Ανοίγει λεπτομέρειες."], "evT": ["Click for details", "Κάνε κλικ για λεπτομέρειες"], "hitT": ["Click to see who was alive in this year", "Κάνε κλικ για να δεις ποιοι ζούσαν αυτό το έτος"], "from": [" · from c. ", " · από περ. "], "rmPin": ["Remove pin ", "Αφαίρεση καρφίτσας: "], "footA": [" composers and ", " συνθέτες και "], "footB": [" events. Prototype draft: dates and descriptions still need checking, most links go to a Wikipedia search until each page is confirmed, and portraits are placeholders until images are added.", " γεγονότα. Πρόχειρο πρωτότυπο: οι ημερομηνίες και οι περιγραφές χρειάζονται ακόμη έλεγχο, οι περισσότεροι σύνδεσμοι οδηγούν σε αναζήτηση στη Βικιπαίδεια μέχρι να επιβεβαιωθεί κάθε σελίδα, και τα πορτρέτα είναι προσωρινά έως ότου προστεθούν εικόνες."], "sugPh": ["Type your suggestion", "Γράψε την πρότασή σου"], "sugT": ["What would you like to do?", "Τι θα ήθελες να κάνεις;"], "sugT1": ["Add a composer", "Να προστεθεί συνθέτης"], "sugT2": ["Remove a composer, or remove me", "Να αφαιρεθεί συνθέτης ή εγώ"], "sugT3": ["Correct an entry", "Να διορθωθεί μια καταχώριση"], "sugT4": ["Something else", "Κάτι άλλο"]};
+var PORTRAITS={};
+var LANG='en',GFILTER='all';
+try{if(localStorage.getItem('ctl-lang')==='el')LANG='el';}catch(_){}
+function L(k){return UI[k][LANG==='el'?1:0];}
+/* ---------- End data ---------- */
+
+var MINP=0.35,MAXP=40,MIN=750,MAX=2030,BASEMAX=2030,PINMAX=3000,NOW=2026,PAD=40,LH=26,BARH=20,TOPPAD=34,TICKH=24,LX0=72,LANE=14,MAXSEL=6,TICKTOP=42,OFFS=[0,-1,1,-2,2,-3,3];
+var FONT='500 12px "Hanken Grotesk", "Noto Sans", system-ui, sans-serif';
+var ERAS=[[750,1400,'Medieval','Medieval era','Μεσαίωνας','Μεσαιωνική εποχή'],[1400,1600,'Renaissance','Renaissance era','Αναγέννηση','Αναγεννησιακή εποχή'],[1600,1750,'Baroque','Baroque era','Μπαρόκ','Εποχή του Μπαρόκ'],[1750,1820,'Classical','Classical era','Κλασική','Κλασική εποχή'],[1820,1900,'Romantic','Romantic era','Ρομαντική','Ρομαντική εποχή'],[1900,2000,'20th century','20th century','20ός αιώνας','20ός αιώνας'],[2000,MAX,'21st century','21st century','21ος αιώνας','21ος αιώνας']];
+function eraS(er){return LANG==='el'?er[4]:er[2];}
+function eraL(er){return LANG==='el'?er[5]:er[3];}
+function norm(x){return String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function gOk(c){return c.own||GFILTER==='all'||c.g===GFILTER;}
+function nm(it){if(LANG!=='el'&&it.name==='Kassia')return 'Kassia (Κασσιανή)';return LANG==='el'&&it.gr?it.gr[0]:it.name;}
+function sh(c){return LANG==='el'&&c.gr?c.gr[1]:c.short;}
+function lab(it){return LANG==='el'?((it.gr&&it.gr[2])||nm(it)):(it.label||nm(it));}
+function tx(it){return LANG==='el'&&it.gr?(it.type==='c'?it.gr[2]:it.gr[1]):it.text;}
+
+var comps=COMPOSERS.map(function(r){return{type:'c',name:r[0],b:r[1],d:r[2],ap:r[3],text:r[4],slug:r[5],short:r[6]||r[0].split(' ').pop(),g:FEM.indexOf(r[0])>-1?'f':'m',gr:GRC[r[0]]||null,slot:0,barEl:null};}).filter(function(c){return c.d==null||c.d>=MIN;}).sort(function(a,b){return a.b-b.b;});
+var KASSIA=comps.filter(function(c){return c.name==='Kassia';})[0];KASSIA.slot=6;
+var BACH=comps.filter(function(c){return c.name==='Johann Sebastian Bach';})[0];BACH.slot=7;
+var FIXED=[];
+var pins=[],ownComps=[],pickMode=false;
+var baseEvents=EVENTS.map(function(r){return{type:'e',y:r[0],name:r[1],text:r[2],slug:r[3],ap:!!r[4],label:r[5]||'',gr:GRE[r[1]]||null};}).sort(function(a,b){return a.y-b.y;});
+var events=baseEvents.slice();
+function setExtent(){var m=BASEMAX;pins.forEach(function(p){var need=Math.ceil((p.y+15)/10)*10;if(need>m)m=need;});MAX=m;ERAS[ERAS.length-1][1]=MAX;}
+var SHOWEV=true;
+function rebuildEvents(){setExtent();events=(SHOWEV?baseEvents:[]).concat(pins).sort(function(a,b){return a.y-b.y;});}
+
+var $=function(id){return document.getElementById(id);};
+var vp=$('vp'),cv=$('cv'),sheet=$('sheet');
+var VERT=true,ppy=1.4,hoverItem=null,detItem=null,listAll=false,trayOpen=false,sel=FIXED.slice();
+var axisY=0,H=0,W=0,RUN=0,AX=84,LNL=0,LNR=0,ESH=0,plan={runs:[],maxK:0},liveYear=null,cl=null,cyr=null,wmin=null,wmK=null,wmT=null,wmD=null,eraIdx=-1,wmTimer=0,noteTimer=0;
+var warp=[];
+function extraAt(y){var n=warp.length;if(!n)return 0;if(y<=warp[0].y)return warp[0].e;if(y>=warp[n-1].y)return warp[n-1].e;var lo=0,hi=n-1;while(hi-lo>1){var m=(lo+hi)>>1;if(warp[m].y<=y)lo=m;else hi=m;}var a=warp[lo],b=warp[hi];return a.e+(b.e-a.e)*(y-a.y)/(b.y-a.y);}
+var X=function(y){return PAD+(y-MIN)*ppy+extraAt(y);};
+function Yf(px){var lo=MIN-50,hi=3200;for(var i=0;i<40;i++){var m=(lo+hi)/2;if(X(m)<px)lo=m;else hi=m;}return (lo+hi)/2;}
+function computeWarp(){
+  warp=[];var groups=[],prevS=0,prevE=0;
+  events.forEach(function(ev){var g=groups[groups.length-1];if(g&&g.y===ev.y){g.pin=g.pin||!!ev.pin;}else groups.push({y:ev.y,pin:!!ev.pin});});
+  groups.forEach(function(g,i){
+    var p0=PAD+(g.y-MIN)*ppy,e=prevE;
+    if(i>0&&(g.pin||groups[i-1].pin)){var s2=Math.max(p0+prevE,prevS+LH);e=s2-p0;}
+    prevS=p0+e;prevE=e;warp.push({y:g.y,e:e});
+  });
+}
+function E(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;return e;}
+var mctx=document.createElement('canvas').getContext('2d');
+function tw(s){mctx.font=FONT;return mctx.measureText(s).width;}
+function span(c){var b=(c.ap&1?L('c'):'')+c.b;if(c.d==null)return L('b')+b;return b+' – '+(c.ap&2?L('c'):'')+c.d;}
+function life(c){return c.b+'–'+(c.d==null?'':c.d);}
+function mid(c){return Math.round((c.b+(c.d==null?NOW:c.d))/2);}
+var SHL=[.24,.96,.34,.88,.44,.80,.28,.92];
+function eraIdxOf(c){var m=(c.b+(c.d==null?NOW:c.d))/2;for(var i=0;i<ERAS.length;i++)if(m<ERAS[i][1])return i;return ERAS.length-1;}
+function isBlend(){return document.documentElement.getAttribute('data-ds')==='blend';}
+function slotVar(c){if(isBlend())return 'oklch('+SHL[c.slot%8]+' 0.12 var(--hue'+eraIdxOf(c)+'))';return 'var(--s'+(c.slot+1)+')';}
+function slotInk(c){return isBlend()?(SHL[c.slot%8]<.6?'#FFFFFF':'#14213D'):'var(--bg)';}
+function ucount(){return sel.filter(function(c){return !c.fixed;}).length;}
+function isSel(c){return sel.indexOf(c)>-1;}
+function initials(n){var ws=n.replace(/[,.΄]/g,'').split(' ').filter(function(w){return w.length>1&&w[0]===w[0].toUpperCase();});if(!ws.length)return n[0];return ws.length>1?ws[0][0]+ws[ws.length-1][0]:ws[0][0];}
+function alive(y){return comps.filter(function(c){return gOk(c)&&c.b<=y&&(c.d==null?NOW:c.d)>=y;});}
+
+/* ---------- Comparison: up to six composers, any era ---------- */
+function setNote(msg,warn){
+  var n=$('cmpNote');n.textContent=msg||'';n.classList.toggle('warn',!!warn);
+  clearTimeout(noteTimer);
+  if(warn)noteTimer=setTimeout(function(){setNote(baseNote(),false);},3500);
+}
+function baseNote(){
+  var n=ucount();
+  if(n===1)return L('note1');
+  if(n>=MAXSEL)return L('noteFull');
+  return '';
+}
+function addComposer(c){dsel=c;dy=dvDef(c);render();return 'ok';}
+function removeComposer(c){
+  var i=sel.indexOf(c);if(i<0||c.fixed)return;
+  sel.splice(i,1);
+  if(detItem===c)detItem=null;
+  if(hoverItem===c)hoverItem=null;
+  render();renderTray();
+}
+function toggleComposer(c){if(isSel(c)){if(c.fixed){detItem=c;hoverItem=null;renderSheet();}else removeComposer(c);}else addComposer(c);}
+function clearAll(){sel=FIXED.slice();detItem=null;hoverItem=null;render();renderTray();}
+function pulseBar(c){var b=c.barEl;if(!b)return;b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');}
+function renderTray(){
+  var n=ucount(),cb=$('cmpBtn');
+  $('cmp').hidden=!n;
+  cb.textContent='';
+  sel.forEach(function(c){if(c.fixed)return;var d=E('i','dot');d.style.background=slotVar(c);cb.append(d);});
+  cb.append(document.createTextNode(L('cmpBtn')+n));
+  var box=$('pills');box.textContent='';
+  if(!n){renderSheet();return;}
+  $('cmpCount').textContent=L('cmpOf1')+n+L('cmpOf2')+MAXSEL;
+  sel.forEach(function(c){
+    if(c.fixed)return;
+    var p=E('div','pill');p.style.setProperty('--sc',slotVar(c));
+    var nb=E('button','pn');nb.type='button';
+    var s=E('span');s.textContent=sh(c);
+    var d=E('small');d.textContent=life(c);
+    nb.append(s,d);
+    nb.setAttribute('aria-label',nm(c)+', '+span(c)+L('pillA'));
+    wire(nb,c,function(){detItem=c;hoverItem=null;renderSheet();scrollToYear(mid(c),false);pulseBar(c);});
+    var xb=E('button','px2');xb.type='button';xb.textContent='×';
+    xb.setAttribute('aria-label',L('rmA')+nm(c));
+    xb.addEventListener('click',function(e){e.stopPropagation();removeComposer(c);});
+    p.append(nb,xb);box.append(p);
+  });
+  setNote(baseNote(),false);
+  renderSheet();
+}
+$('cmpClear').addEventListener('click',clearAll);
+$('cLink').addEventListener('click',function(e){
+  var a=this,u=a.href,w=null;
+  e.preventDefault();e.stopPropagation();
+  try{w=window.open(u,'_blank','noopener,noreferrer');}catch(_){}
+  if(w)return;
+  var done=function(){a.textContent=L('linkCopied');};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){location.href=u;});return;}}catch(_){}
+  try{location.href=u;}catch(_){}
+});
+$('cmpBtn').addEventListener('click',function(){trayOpen=true;renderSheet();});
+
+/* ---------- Side sheet: details, lists and the comparison ---------- */
+function fillDetail(it){
+  var ty=it.type;
+  $('cKind').textContent=ty==='c'?(it.own?L('kindOwn'):it.g==='f'?L('kindCf'):(it.g==='n'?L('kindCn'):L('kindC'))):(it.pin?L('kindPin'):L('kindE'));
+  $('cName').textContent=nm(it);
+  $('cDates').textContent=ty==='c'?span(it):(it.ap?L('c'):'')+it.y;
+  $('cText').textContent=(it.pin||it.own)?L('pinText'):tx(it);
+  var a=$('cLink');a.hidden=!!(it.pin||it.own);
+  if(!(it.pin||it.own)){
+    var gk=LANG==='el',base=gk?'https://el.wikipedia.org/wiki/':'https://en.wikipedia.org/wiki/';
+    if(!gk&&it.slug){a.href=base+encodeURI(it.slug);a.textContent=L('linkRead');}
+    else if(gk&&GCONF[it.slug]){a.href=base+encodeURI(GCONF[it.slug]);a.textContent=L('linkRead');}
+    else{a.href=base+'Special:Search?search='+encodeURIComponent(gk?nm(it):it.slug.replace(/_/g,' '));a.textContent=L('linkSearch');}
+  }
+  var av=$('cAv');av.className='av '+ty;av.textContent=ty==='c'?initials(nm(it)):String(it.y);
+  if(ty==='c'&&PORTRAITS[it.name]){av.textContent='';var im=E('img');im.src=PORTRAITS[it.name];im.alt=nm(it);av.append(im);}
+  if(ty==='c'&&isSel(it))av.style.setProperty('--sc',slotVar(it));else av.style.removeProperty('--sc');
+}
+function sizeSheet(){
+  var vw=document.documentElement.clientWidth;
+  var w=VERT&&vw<700?Math.max(vw-AX-20,190):Math.min(380,vw-24);
+  sheet.style.width=w+'px';
+  if(VERT&&vw>=900){
+    var ml=0;events.forEach(function(ev){ml=Math.max(ml,tw(lab(ev))+18);});
+    sheet.style.left=Math.max(12,Math.min(AX+ESH+20+ml+28,vw-w-12))+'px';sheet.style.right='auto';
+  }else{sheet.style.left='';sheet.style.right='';}
+}
+function syncChips(){
+  document.querySelectorAll('#shChips .chip').forEach(function(b){
+    var c=b._c,on=isSel(c);
+    b.classList.toggle('sel',on);
+    if(on)b.style.setProperty('--sc',slotVar(c));else b.style.removeProperty('--sc');
+    b.setAttribute('aria-pressed',String(on));
+  });
+}
+function renderList(){
+  var chips=$('shChips'),head=$('shHead'),items,key;
+  if(listAll){items=comps.filter(gOk);key='all';}
+  else if(liveYear!=null){items=alive(liveYear);key='y:'+items.map(function(c){return c.name;}).join('|');}
+  else return;
+  key+='|'+GFILTER+'|'+LANG;
+  if(chips.dataset.key!==key){
+    chips.dataset.key=key;chips.textContent='';
+    var lastCent=null;
+    items.forEach(function(c){
+      if(listAll){
+        var cent=Math.floor(c.b/100)*100;
+        if(cent!==lastCent){lastCent=cent;var h=E('div','lgh');h.textContent=L('born')+cent+L('bornS');chips.append(h);}
+      }
+      var b=E('button','chip');b.type='button';
+      var n=E('span');n.textContent=sh(c);
+      var s=E('small');s.textContent=life(c);
+      b.append(n,s);b._c=c;
+      b.setAttribute('aria-label',nm(c)+', '+span(c));
+      wire(b,c);
+      chips.append(b);
+    });
+    if(!items.length){var em=E('p','dethint');em.style.gridColumn='1/-1';em.textContent=GFILTER==='n'?L('emptyN'):L('emptyF');chips.append(em);}
+  }
+  syncChips();
+  head.textContent='';
+  if(listAll){head.textContent=L('allC')+items.length;}
+  else{
+    var yb=E('b');yb.textContent=String(liveYear);
+    head.append(yb);if(!items.length)head.append(document.createTextNode(L('none')));
+  }
+}
+function renderSheet(){return;
+  var showList=liveYear!=null||listAll,it=hoverItem||detItem,hasSel=ucount()>0;
+  var open=showList||!!it||(hasSel&&trayOpen);
+  sheet.hidden=!open;
+  $('cmpBtn').hidden=open||!hasSel;
+  if(!open)return;
+  sheet.classList.toggle('solo',!showList);
+  $('shList').hidden=!showList;
+  $('shDet').hidden=!it;
+  var hint=$('shHint');
+  hint.hidden=!!it;
+  hint.textContent=showList?L('hintList'):L('hintLine');
+  if(it)fillDetail(it);
+  if(showList)renderList();
+  $('cmp').hidden=!hasSel;
+}
+function wire(el,it,onClick){
+  if(it.type==='e')it.el=el;
+  el.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'&&it.type==='c'){hoverItem=it;renderSheet();}});
+  el.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&it.type==='c'){hoverItem=null;renderSheet();}});
+  el.addEventListener('focus',function(){var kb=false;try{kb=el.matches(':focus-visible');}catch(_){kb=true;}if(kb&&it.type==='c'){hoverItem=it;renderSheet();}});
+  el.addEventListener('blur',function(){if(hoverItem===it){hoverItem=null;renderSheet();}});
+  el.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(onClick)onClick(e);
+    else if(it.type==='c')toggleComposer(it);
+    else{detItem=it;hoverItem=null;renderSheet();}
+  });
+}
+function closePanel(){
+  hoverItem=null;detItem=null;trayOpen=false;listAll=false;
+  $('ball').setAttribute('aria-pressed','false');
+  showLive(null);
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden)closePanel();});
+$('shX').addEventListener('click',closePanel);
+$('ball').addEventListener('click',function(){
+  listAll=!listAll;
+  this.setAttribute('aria-pressed',String(listAll));
+  if(listAll){liveYear=null;cl.hidden=true;cyr.hidden=true;}
+  renderSheet();
+});
+
+/* ---------- Who was alive in a year ---------- */
+function setCursor(y,ghost){
+  var p=X(y);
+  if(!VERT){
+    cl.style.cssText='left:'+(p-2)+'px;top:'+(axisY-30)+'px;width:4px;height:60px;background:var(--fg)';
+    cyr.style.cssText='left:'+p+'px;top:'+(TICKTOP-3)+'px;transform:translateX(-50%)';
+  }else{
+    cl.style.cssText='left:'+(AX-30)+'px;top:'+(p-2)+'px;width:60px;height:4px;background:var(--fg)';
+    cyr.style.cssText='left:'+(LX0-8)+'px;top:'+p+'px;transform:translate(-100%,-50%)';
+  }
+  cl.style.opacity=ghost?'.3':'.8';cyr.style.opacity=ghost?'.6':'1';
+  cl.hidden=false;cyr.hidden=false;cyr.textContent=String(Math.round(y));
+}
+function showLive(y){
+  if(y!=null){y=Math.max(MIN,Math.min(MAX,Math.round(y)));listAll=false;$('ball').setAttribute('aria-pressed','false');}
+  liveYear=y;
+  if(y==null){cl.hidden=true;cyr.hidden=true;renderSheet();return;}
+  setCursor(y,false);
+  renderSheet();
+}
+
+/* ---------- Lifespans of the compared composers ---------- */
+/* Who sits where: at every year, the composers who are alive are ranked in the order they were chosen.
+   Rank 0 sits on the main line, the next ranks touch it on alternating sides. When the composer on the line
+   ends, the next one alive moves onto the line. Each composer's colour never changes. */
+function lanePlan(){
+  var out={runs:[],maxK:0},lanes=[];
+  sel.forEach(function(c){
+    var s=c.b,e=c.d==null?NOW:c.d,r=0;
+    while(lanes[r]&&lanes[r].some(function(o){return o.s<e&&s<o.e;}))r++;
+    (lanes[r]=lanes[r]||[]).push({s:s,e:e});
+    out.runs.push({c:c,rank:r,start:s,end:e});
+    out.maxK=Math.max(out.maxK,r+1);
+  });
+  return out;
+}
+function drawSpans(){
+  sel.forEach(function(c){c.barEl=null;c.bestLen=-1;});
+  plan.runs.slice().sort(function(a,b){return b.rank-a.rank;}).forEach(function(run){
+    var c=run.c,o=OFFS[run.rank];
+    var b=X(run.start),e=X(run.end),len=Math.max(e-b,4);
+    var bar=E('div','lifebar');
+    if(!VERT)bar.style.cssText='left:'+b+'px;width:'+len+'px;top:'+(axisY+o*LANE-7)+'px;height:14px';
+    else bar.style.cssText='left:'+(AX+o*LANE-7)+'px;width:14px;top:'+b+'px;height:'+len+'px';
+    bar.style.setProperty('--sc',slotVar(c));bar.style.setProperty('--llc',slotInk(c));
+    bar.title=nm(c)+' · '+span(c);
+    cv.append(bar);
+    if(len>c.bestLen){c.bestLen=len;c.barEl=bar;}
+  });
+  sel.forEach(function(c){
+    var bar=c.barEl;if(!bar)return;
+    var lw=tw(sh(c))*10/12+10,lab=null;
+    if(!VERT){lab=E('span','ll'+(c.bestLen<lw?' out':''));lab.textContent=sh(c);}
+    else if(c.bestLen>=lw){lab=E('span','ll v');lab.textContent=sh(c);}
+    if(lab)bar.append(lab);
+  });
+}
+
+/* ---------- Geometry: positions along the line ---------- */
+function yearFromEvent(e){
+  var r=vp.getBoundingClientRect();
+  return VERT?Yf(e.clientY-r.top):Yf(vp.scrollLeft+e.clientX-r.left);
+}
+function wireHit(hit){
+  hit.title=L('hitT');
+  hit.addEventListener('pointermove',function(e){
+    if(e.pointerType!=='mouse'||e.buttons||liveYear!=null)return;
+    var y=yearFromEvent(e);if(y<MIN||y>MAX)return;
+    setCursor(y,true);
+  });
+  hit.addEventListener('pointerleave',function(){if(liveYear==null){cl.hidden=true;cyr.hidden=true;}});
+  hit.addEventListener('click',function(e){var y=yearFromEvent(e);if(pickMode){$('pinY').value=String(Math.max(MIN,Math.min(MAX,Math.round(y))));setPick(false);setTimeout(function(){if(barStuck)setBar(true);$('pinT').focus();},0);return;}showLive(y);});
+}
+function eventBtn(ev,cls){
+  var b=E('button',cls+(ev.pin?' pin':''));b.type='button';b.textContent=lab(ev);
+  b.setAttribute('aria-label',nm(ev)+', '+(ev.ap?L('c'):'')+ev.y+L('evA'));b.title=L('evT');
+  wire(b,ev);return b;
+}
+function axisGrad(horiz){
+  var n=ERAS.length,st=[];
+  for(var i=0;i<n;i++){var a=i===0?0:X(ERAS[i][0]),b=i===n-1?X(MAX):X(ERAS[i][1]);st.push('var(--r'+i+') '+a.toFixed(1)+'px','var(--r'+i+') '+b.toFixed(1)+'px');}
+  return 'linear-gradient('+(horiz?'to right':'to bottom')+','+st.join(',')+')';
+}
+function bands(len,horiz,H0){
+  var n=ERAS.length,total=horiz?len:H0,i;
+  var s=[],e=[],w=[];
+  for(i=0;i<n;i++){
+    s[i]=i===0?0:X(ERAS[i][0]);
+    e[i]=i===n-1?total:X(ERAS[i][1]);
+    w[i]=Math.min(0.08*(e[i]-s[i]),14);
+  }
+  /* One smooth gradient: each era keeps its own colour through its middle and blends into the next across the boundary. */
+  var stops=[];
+  for(i=0;i<n;i++){
+    var a=s[i]+(i>0?w[i]:0),b=e[i]-(i<n-1?w[i]:0);
+    stops.push('var(--e'+i+') '+a.toFixed(1)+'px','var(--e'+i+') '+b.toFixed(1)+'px');
+  }
+  var g=E('div','gbg');
+  g.style.cssText='left:0;top:0;width:'+len+'px;height:'+H0+'px;background:linear-gradient('+(horiz?'to right':'to bottom')+','+stops.join(',')+')';
+  cv.append(g);
+  ERAS.forEach(function(er,k){
+    if(horiz&&k>0)return;
+    var p=X(Math.max(er[0],MIN)),l=(k===n-1?total:X(er[1]))-p;
+    var t=E('div','eralab'+(horiz?'':' v'));
+    t.textContent=horiz?eraS(er)+L('from')+er[0]:eraS(er);t.style.color='var(--r'+k+')';
+    if(horiz)t.style.cssText='left:'+(p+8)+'px;top:10px;max-width:'+Math.max(l-12,0)+'px';
+    else t.style.cssText='left:8px;top:'+(p+8)+'px;max-height:'+Math.max(l-12,0)+'px';
+    cv.append(t);
+  });
+  /* Small markers: a notch on the line, a dashed hairline and a label at every era boundary. */
+  var narrow=vp.clientWidth<700;
+  for(i=0;i<n;i++){
+    var er=ERAS[i],yr=er[0],p2=X(yr),approx=yr<1900?L('c'):'';
+    var full=approx+yr+' • '+eraS(er);
+    var shortT=approx+yr+' • '+eraS(er);
+    var cls=horiz?' h':' v';
+    var ln=E('div','bnd'+cls),nt=E('div','bnotch'+cls),lb=E('div','blab'+cls);
+    lb.textContent=(!horiz&&narrow)?shortT:full;lb.style.color='var(--r'+i+')';nt.style.background='var(--r'+i+')';
+    if(horiz){
+      var nextP=i<n-1?X(ERAS[i+1][0]):total;
+      ln.style.cssText='left:'+p2+'px;top:0;height:'+H0+'px';
+      nt.style.cssText='left:'+(p2-1)+'px;top:'+(axisY-13)+'px';
+      lb.style.cssText='left:'+(p2+6)+'px;top:10px;max-width:'+Math.max(nextP-p2-12,0)+'px';
+    }else{
+      ln.style.cssText='top:'+p2+'px;left:0;width:'+len+'px';
+      nt.style.cssText='top:'+(p2-1)+'px;left:'+(AX-13)+'px';
+      lb.style.cssText='right:16px;top:'+(p2-16)+'px;max-width:'+Math.max(len-AX-ESH-40,60)+'px';
+    }
+    if(horiz)cv.append(ln,nt,lb);else cv.append(ln,nt);
+  }
+}
+/* The large soft era name. It stays in view while you scroll and changes with the era. */
+function watermark(horiz){
+  var box=E('div','wm'+(horiz?'':' v'));box.setAttribute('aria-hidden','true');
+  box.style.height=H+'px';
+  wmin=E('div','wmin');
+  wmT=E('div','wmt');
+  if(horiz)wmin.style.cssText='left:0;width:'+vp.clientWidth+'px;height:'+H+'px;padding-inline:24px';
+  else wmin.style.cssText='top:0;padding-left:'+(AX+40)+'px;padding-right:24px';
+  wmin.append(wmT);box.append(wmin);cv.append(box);
+}
+function eraNowIdx(){
+  /* The era is the one at the reading line, a little above the middle of the view. */
+  var y;
+  if(VERT){var r=vp.getBoundingClientRect();y=Yf(window.innerHeight*0.45-r.top);}
+  else y=Yf(vp.scrollLeft+vp.clientWidth*0.5);
+  for(var i=0;i<ERAS.length;i++)if(y<ERAS[i][1])return i;
+  return ERAS.length-1;
+}
+function updateEra(force){return;
+  var i=eraNowIdx();
+  if(i===eraIdx&&!force)return;
+  var fresh=force||eraIdx<0;
+  eraIdx=i;
+  var er=ERAS[i];
+  var apply=function(){
+    if(!wmT)return;
+    wmT.textContent=eraL(er);wmT.style.color='color-mix(in srgb,var(--r'+i+') 38%,transparent)';fitWm();
+    wmin.classList.remove('fade');
+  };
+  clearTimeout(wmTimer);
+  if(fresh||!wmin)apply();
+  else{wmin.classList.add('fade');wmTimer=setTimeout(apply,280);}
+  
+  var be=$('barEra');if(be)be.textContent=eraS(er);
+}
+function fitWm(){if(!wmT||!wmin)return;wmT.style.fontSize='';var cs=getComputedStyle(wmT),fs=parseFloat(cs.fontSize),mc=document.createElement('canvas').getContext('2d');mc.font=cs.fontStyle+' '+cs.fontWeight+' '+fs+'px '+cs.fontFamily;var w=0;ERAS.forEach(function(er){eraL(er).split(' ').forEach(function(x){w=Math.max(w,mc.measureText(x).width);});});var pc=getComputedStyle(wmin),av=wmin.clientWidth-parseFloat(pc.paddingLeft)-parseFloat(pc.paddingRight);if(w>av&&av>0)wmT.style.fontSize=Math.floor(fs*av/w*0.96)+'px';}
+var eraRaf=0;
+function schedEra(){if(eraRaf)return;eraRaf=requestAnimationFrame(function(){eraRaf=0;updateEra(false);});}
+
+function buildH(vw){
+  var i;
+  W=X(MAX)+PAD+RUN;
+  var nE=0,lanes=[];
+  events.forEach(function(ev){
+    ev.x=X(ev.y);ev.lw=tw(ev.name)+18;
+    var pick=-1;
+    for(i=0;i<lanes.length&&pick<0;i++){
+      if(lanes[i]<=ev.x-6){var ok=true;for(var j=0;j<i;j++)if(lanes[j]>ev.x)ok=false;if(ok)pick=i;}
+    }
+    if(pick<0)pick=lanes.length;
+    lanes[pick]=ev.x+ev.lw;ev.k=pick;
+  });
+  nE=lanes.length;
+  axisY=72+LNL*LANE;
+  H=axisY+(nE?10+ESH+nE*LH+8:0)+30;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  bands(W,true,H);
+  watermark(true);
+  var steps=[5,10,25,50,100,250,500],step=500;
+  for(i=0;i<steps.length;i++){if(steps[i]*ppy>=64){step=steps[i];break;}}
+  for(var y=Math.ceil(MIN/step)*step;y<=MAX;y+=step){
+    var cent=y%100===0;
+    var r=E('div','rule'+(cent?' c':''));r.style.cssText='left:'+X(y)+'px;top:0;height:'+H+'px;border-left-width:1px';cv.append(r);
+    var tk=E('div','tick'+(cent?' c':''));tk.textContent=y;tk.style.cssText='left:'+X(y)+'px;top:'+TICKTOP+'px;transform:translateX(-50%)';cv.append(tk);
+  }
+  var ax=E('div','axis');ax.style.cssText='left:0;top:'+(axisY-1)+'px;width:'+X(MAX)+'px;height:3px;opacity:1;background:'+axisGrad(true);cv.append(ax);
+  var hit=E('div','hit');hit.style.cssText='left:0;width:'+X(MAX)+'px;top:'+(axisY-22)+'px;height:44px';cv.append(hit);wireHit(hit);
+  events.forEach(function(ev){
+    var w=E('div','evw');w.style.cssText='left:'+ev.x+'px;top:'+axisY+'px;height:'+(10+ESH+ev.k*LH+BARH)+'px';
+    var d=E('i','evdot'+(ev.pin?' pin':''));
+    var b=eventBtn(ev,'evl');b.style.top=(10+ESH+ev.k*LH)+'px';
+    w.append(d,b);cv.append(w);
+  });
+}
+function buildV(vw){
+  var i;
+  W=vw;
+  var prev=-1e9,last=0;
+  var eraH=ERAS.map(function(er,k){return {era:k,y0:0};});
+  function yy(o){return o.era!==undefined?X(ERAS[o.era][0]):X(o.y);}
+  eraH.concat(events).sort(function(a,b){return yy(a)-yy(b)||(a.era!==undefined?-1:1);}).forEach(function(o){o.y0=yy(o);o.lc=Math.max(o.y0,prev+LH);prev=o.lc;last=o.lc+10;});
+  H=Math.max(X(MAX)+40+RUN,last+30);
+  cv.style.width='100%';cv.style.height=H+'px';
+  bands(W,false,H);
+  watermark(false);
+  var steps=[5,10,25,50,100,250,500],step=500;
+  for(i=0;i<steps.length;i++){if(steps[i]*ppy>=36){step=steps[i];break;}}
+  for(var y=Math.ceil(MIN/step)*step;y<=MAX;y+=step){
+    var cent=y%100===0;
+    var r=E('div','rule'+(cent?' c':''));r.style.cssText='top:'+X(y)+'px;left:'+(LX0-4)+'px;width:'+(W-LX0+4)+'px;border-top-width:1px';cv.append(r);
+    var tk=E('div','tick'+(cent?' c':''));tk.textContent=y;tk.style.cssText='left:8px;width:'+(LX0-16)+'px;text-align:right;top:'+X(y)+'px;transform:translateY(-50%)';cv.append(tk);
+  }
+  var ax=E('div','axis');ax.style.cssText='top:0;left:'+(AX-1)+'px;height:'+X(MAX)+'px;width:3px;opacity:1;background:'+axisGrad(false);cv.append(ax);
+  var hit=E('div','hit');hit.style.cssText='top:0;height:'+X(MAX)+'px;left:'+(AX-22)+'px;width:44px';cv.append(hit);wireHit(hit);
+  events.forEach(function(ev){
+    var dot=E('i','evdot'+(ev.pin?' pin':''));dot.style.cssText='left:'+(AX-4)+'px;top:'+(ev.y0-4)+'px';
+    var st=E('i','evst');st.style.cssText='left:'+AX+'px;top:'+ev.y0+'px;width:'+(ESH+(ev.lc>ev.y0+1?12:20))+'px';
+    cv.append(dot,st);
+    if(ev.lc>ev.y0+1){
+      var vv=E('i','evsv');vv.style.cssText='left:'+(AX+12+ESH)+'px;top:'+ev.y0+'px;height:'+(ev.lc-ev.y0)+'px';
+      var hh=E('i','evst');hh.style.cssText='left:'+(AX+12+ESH)+'px;top:'+ev.lc+'px;width:8px';
+      cv.append(vv,hh);
+    }
+    var b=eventBtn(ev,'evl v');b.style.cssText='left:'+(AX+20+ESH)+'px;top:'+(ev.lc-10)+'px;max-width:'+Math.max(vw-AX-ESH-36,120)+'px';
+    cv.append(b);
+  });
+  eraH.forEach(function(h){
+    var er=ERAS[h.era];
+    if(h.lc>h.y0+1){
+      var v2=E('i','evsv');v2.style.cssText='left:'+(AX+12+ESH)+'px;top:'+h.y0+'px;height:'+(h.lc-h.y0)+'px';
+      var h2=E('i','evst');h2.style.cssText='left:'+(AX+12+ESH)+'px;top:'+h.lc+'px;width:8px';
+      cv.append(v2,h2);
+    }
+    var t=E('div','blab eh');t.textContent=(er[0]<1900?L('c'):'')+er[0]+' • '+eraS(er);
+    t.style.cssText='left:'+(AX+20+ESH)+'px;top:'+(h.lc-11)+'px;max-width:'+Math.max(vw-AX-ESH-36,120)+'px';
+    cv.append(t);
+  });
+}
+function renderOldTimeline(){
+  cv.textContent='';
+  vp.classList.toggle('v',VERT);
+  computeWarp();
+  plan=lanePlan();
+  LNL=0;LNR=0;
+  for(var rk=0;rk<plan.maxK;rk++){var oo=OFFS[rk];if(oo<0)LNL=Math.max(LNL,-oo);else if(oo>0)LNR=Math.max(LNR,oo);}
+  AX=LX0+LNL*LANE+12;ESH=LNR*LANE;
+  var vw=vp.clientWidth;
+  RUN=Math.round(VERT?window.innerHeight*0.5:vw*0.5);
+  if(VERT)buildV(vw);else buildH(vw);
+  cl=E('div','cur');cl.hidden=true;
+  cyr=E('div','curyr');cyr.hidden=true;
+  cv.append(cl,cyr);
+  drawSpans();
+  syncZoom();
+  sizeSheet();
+  showLive(liveYear);
+  updateEra(true);
+}
+
+/* ---------- Your pins (this visit only) ---------- */
+function setPick(on){pickMode=on;$('pinPick').setAttribute('aria-pressed',String(on));vp.style.cursor=on?'crosshair':'';$('pinNote').textContent=on?L('pickNote'):L('pinNote');}
+function renderPins(){
+  var ul=$('pinList');ul.textContent='';
+  pins.forEach(function(p){
+    var li=E('li');li.append(document.createTextNode(p.y+' · '+p.name));
+    var x=E('button');x.type='button';x.textContent='×';x.setAttribute('aria-label',L('rmPin')+p.name);
+    x.addEventListener('click',function(){pins=pins.filter(function(q){return q!==p;});rebuildEvents();renderPins();render();});
+    li.append(x);ul.append(li);
+  });
+  ownComps.forEach(function(c){
+    var li=E('li');li.append(document.createTextNode(c.name+' · '+life(c)));
+    var x=E('button');x.type='button';x.textContent='×';x.setAttribute('aria-label',L('rmPin')+c.name);
+    x.addEventListener('click',function(){removeOwn(c);});
+    li.append(x);ul.append(li);
+  });
+}
+function removeOwn(c){
+  var i=comps.indexOf(c);if(i>-1)comps.splice(i,1);
+  ownComps=ownComps.filter(function(o){return o!==c;});
+  if(detItem===c)detItem=null;if(hoverItem===c)hoverItem=null;
+  var j=sel.indexOf(c);if(j>-1)sel.splice(j,1);
+  renderPins();$('shChips').dataset.key='';buildNames();render();renderTray();
+}
+$('pinBtn').addEventListener('click',function(){
+  var on=!$('pinBox').classList.contains('on');
+  $('pinBox').classList.toggle('on',on);$('pinBtn').setAttribute('aria-pressed',String(on));
+  if(!on)setPick(false);else $('pinY').focus();
+});
+$('pinPick').addEventListener('click',function(){setPick(!pickMode);});
+$('pinNote').addEventListener('click',function(){$('shareBtn').click();});
+$('pinNote').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();$('shareBtn').click();}});
+$('pinF').addEventListener('submit',function(e){
+  e.preventDefault();
+  var raw=$('pinY').value.trim(),rg=/^(\d{3,4})\s*[-\u2013\u2014]\s*(\d{3,4})?$/.exec(raw),nm0=$('pinT').value.trim();
+  if(rg&&nm0){
+    var cb=+rg[1],cd=rg[2]?+rg[2]:null;
+    if(!(cb>=MIN&&cb<=NOW)||(cd!=null&&!(cd>=cb&&cd<=2100)))return;
+    $('ownN').value=nm0;$('ownB').value=String(cb);$('ownD').value=cd==null?'':String(cd);
+    fireSubmit($('ownF'));$('pinY').value='';$('pinT').value='';return;
+  }
+  var y=Math.round(Number(raw)),n=nm0;
+  if(!n||!(y>=MIN&&y<=PINMAX))return;
+  var before=MAX;
+  var p={type:'e',pin:true,y:y,name:n,text:'',slug:'',ap:false,gr:null};
+  pins.push(p);rebuildEvents();renderPins();$('pinT').value='';render();
+  dsel=p;scrollToYear(y);
+  if(p.el){p.el.classList.add('new');}
+});
+/* ---------- Controls ---------- */
+function zoomAt(f,cx,cy){
+  var np=Math.min(MAXP,Math.max(MINP,ppy*f));
+  if(np===ppy)return;
+  if(!VERT){
+    var rect=vp.getBoundingClientRect(),px=cx==null?rect.width/2:cx-rect.left;
+    var yr=Yf(vp.scrollLeft+px);
+    ppy=np;render();vp.scrollLeft=X(yr)-px;
+  }else{
+    var ay=cy==null?window.innerHeight/2:cy;
+    var r=vp.getBoundingClientRect();
+    var yv=Yf(ay-r.top);
+    ppy=np;render();
+    var r2=vp.getBoundingClientRect();
+    window.scrollBy(0,r2.top+X(yv)-ay);
+  }
+}
+function syncZoom(){var z=$('zr');if(z)z.value=String(Math.round(Math.log(ppy/MINP)/Math.log(MAXP/MINP)*100));}
+$('zin').addEventListener('click',function(){zoomAt(1.5);});
+$('zout').addEventListener('click',function(){zoomAt(1/1.5);});
+$('zr').addEventListener('input',function(){var np=MINP*Math.pow(MAXP/MINP,$('zr').value/100);zoomAt(np/ppy);});
+vp.addEventListener('keydown',function(e){if(e.key==='+'||e.key==='=')zoomAt(1.25);if(e.key==='-')zoomAt(0.8);});
+vp.addEventListener('wheel',function(e){if(e.ctrlKey||e.metaKey){e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY);}},{passive:false});
+vp.addEventListener('scroll',schedEra,{passive:true});
+window.addEventListener('scroll',schedEra,{passive:true});
+
+function scrollToYear(y,start){dy=Math.max(MIN,Math.min(dvMax(),Math.round(y)));if(dsel&&dsel.type==='c'&&!(dsel.b<=dy&&dvEnd(dsel)>=dy))dsel=null;render();}
+
+var pts=new Map(),drag=null,pd=0,suppress=false;
+function pdist(){var a=Array.from(pts.values());return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
+vp.addEventListener('pointerdown',function(e){
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===1){drag=VERT?null:{id:e.pointerId,x:e.clientX,s:vp.scrollLeft,moved:false};}
+  else if(pts.size===2){drag=null;pd=pdist();Array.from(pts.keys()).forEach(function(id){try{vp.setPointerCapture(id);}catch(_){}});}
+});
+vp.addEventListener('pointermove',function(e){
+  var p=pts.get(e.pointerId);if(!p)return;
+  p.x=e.clientX;p.y=e.clientY;
+  if(pts.size===2){var d=pdist(),a=Array.from(pts.values());if(pd>0)zoomAt(d/pd,(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2);pd=d;suppress=true;return;}
+  if(drag&&drag.id===e.pointerId){
+    var dx=e.clientX-drag.x;
+    if(!drag.moved&&Math.abs(dx)>6){drag.moved=true;try{vp.setPointerCapture(e.pointerId);}catch(_){}vp.classList.add('drag');}
+    if(drag.moved)vp.scrollLeft=drag.s-dx;
+  }
+});
+function endPtr(e){
+  pts.delete(e.pointerId);
+  if(drag&&drag.moved)suppress=true;
+  if(pts.size<2)pd=0;
+  if(pts.size===0){drag=null;vp.classList.remove('drag');setTimeout(function(){suppress=false;},0);}
+}
+vp.addEventListener('pointerup',endPtr);vp.addEventListener('pointercancel',endPtr);
+vp.addEventListener('click',function(e){if(suppress){e.stopPropagation();e.preventDefault();}},true);
+vp.addEventListener('dblclick',function(e){if(!e.target.closest('button'))zoomAt(1.6,e.clientX,e.clientY);});
+
+
+function buildEraButtons(){$('eras').textContent='';}
+
+/* ---------- Search: add a composer to the comparison, or open an event ---------- */
+function renderRes(){
+  var box=$('sres'),q=norm($('q').value.trim());box.textContent='';
+  if(!q){box.hidden=true;return;}
+  var seen={},out=[];
+  comps.filter(gOk).concat(events).forEach(function(i){var k=nm(i);if(seen[k])return;if(itemKeys(i).some(function(x){return x.indexOf(q)>-1;})){seen[k]=1;out.push(i);}});
+  out.slice(0,6).forEach(function(i){
+    var b=E('button');b.type='button';b.append(document.createTextNode(nm(i)));
+    var sm=E('small');sm.textContent=i.type==='c'?life(i):String(i.y);b.append(sm);
+    b.addEventListener('click',function(){goTo(i);$('q').value='';renderRes();});
+    box.append(b);
+  });
+  box.hidden=!out.length;
+}
+function buildNames(){renderRes();}
+function itemKeys(i){return [norm(nm(i)),norm(i.name)];}
+function findItem(q){
+  q=norm(q.trim());if(!q)return null;
+  var all=comps.filter(gOk).concat(events);
+  return all.find(function(i){return itemKeys(i).indexOf(q)>-1;})||all.find(function(i){return itemKeys(i).some(function(k){return k.indexOf(q)===0;});})||all.find(function(i){return itemKeys(i).some(function(k){return k.indexOf(q)>-1;});});
+}
+function goTo(it){
+  if(!it)return;
+  dsel=it;dy=it.type==='c'?dvDef(it):Math.max(MIN,Math.min(dvMax(),it.y));
+  dvHush();render();dvReveal();
+}
+$('sf').addEventListener('submit',function(e){
+  e.preventDefault();
+  var it=findItem($('q').value);
+  if(it){goTo(it);$('q').value='';}
+});
+$('q').addEventListener('input',renderRes);
+
+/* ---------- Gender filter and language ---------- */
+function buildGender(){
+  var g=$('gctl');g.textContent='';g.classList.remove('open');g.classList.add('navmenu');g.setAttribute('aria-label',L('gAria'));
+  var names={all:'gAll',f:'gF',m:'gM',n:'gN'};
+  var btn=E('button','navbtn');btn.type='button';btn.id='navBtn';btn.setAttribute('aria-haspopup','true');btn.setAttribute('aria-expanded','false');
+  var tt=E('span');tt.textContent=L('navB')+(GFILTER==='all'?'':' \u00b7 '+L(names[GFILTER]));
+  var ch=E('i','navch');ch.setAttribute('aria-hidden','true');
+  btn.append(tt,ch);
+  btn.addEventListener('click',function(e){e.stopPropagation();var o=!g.classList.contains('open');g.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));});
+  var pop=E('div','navpop');pop.setAttribute('role','menu');
+  var h1=E('p','navh');h1.textContent=L('show');pop.append(h1);
+  [['all','gAll'],['f','gF'],['m','gM'],['n','gN']].forEach(function(p){
+    var it=E('button','navitem');it.type='button';it.setAttribute('role','menuitemradio');it.setAttribute('aria-checked',String(GFILTER===p[0]));
+    var mk=E('i','navtick');it.append(mk);var sp=E('span');sp.textContent=L(p[1]);it.append(sp);
+    it.addEventListener('click',function(e){e.stopPropagation();setGender(p[0]);});
+    pop.append(it);
+  });
+  g.append(btn,pop);
+}
+
+function setGender(v){
+  GFILTER=v;
+  var dropped=sel.filter(function(c){return !c.fixed&&!gOk(c);});
+  dropped.forEach(function(c){sel.splice(sel.indexOf(c),1);});
+  if(detItem&&detItem.type==='c'&&!gOk(detItem))detItem=null;
+  hoverItem=null;
+  buildGender();buildNames();
+  $('shChips').dataset.key='';
+  render();renderTray();
+  if(dropped.length&&ucount())setNote(L('dropped'),true);
+}
+function setFoot(){$('foot').textContent=comps.length+L('footA')+events.length+L('footB');}
+function applyLang(){
+  var gk=LANG==='el';
+  document.documentElement.lang=gk?'el':'en';
+  document.title=L('title');
+  var T=function(id,k,prop){var e=$(id);if(!e)return;if(prop==='html')e.innerHTML=L(k);else if(prop==='ph')e.placeholder=L(k);else if(prop==='aria')e.setAttribute('aria-label',L(k));else e.textContent=L(k);};
+  T('kick','kick');T('h1','h1','html');var sb=$('h1sub');sb.hidden=!gk;sb.textContent=L('sub');T('barLab','barLab');T('lede','lede');T('qlab','qlab');T('q','qph','ph');
+  T('ball','ball');T('pinBtn','pinBtn');T('shareBtn','share');
+  T('zg','zoomG','aria');T('zout','zout','aria');T('zin','zin','aria');T('zr','zr','aria');
+  
+  T('pinYl','pinYl');T('pinY','pinYl','ph');T('pinTl','pinTl');T('pinT','pinTph','ph');
+  T('pinPick','pinPick');T('fn','fn');T('pinH1','pinH1');T('pinH2','pinH2');T('ownNl','ownN');T('ownN','ownN','ph');T('ownBl','ownB');T('ownB','ownB','ph');T('ownDl','ownD');T('ownD','ownD','ph');T('ownGo','ownGo');T('sugH','sugH');T('sugP','sugP');T('sugNl','sugN');T('sugTl','sugT');T('sugWi','sugPh','ph');T('sugO1','sugT1');T('sugO2','sugT2');T('sugO3','sugT3');T('sugO4','sugT4');T('sugYl','sugY');T('sugWl','sugW');T('sugGo','sugGo');T('aboutL','about');T('pinGo','pinGo');T('hint','hint');T('lgCt','lgC');T('helpBtn','helpB','aria');$('helpBtn').title=L('helpB');T('lgEt','lgE');$('lgEb').setAttribute('title',L('lgT'));
+  T('pinBox','pinBoxA','aria');T('shX','shX','aria');T('sheet','sheetA','aria');T('cmp','cmpA','aria');T('cmpClear','cmpClear');
+  T('eras','jumpG','aria');
+  vp.setAttribute('aria-label',L('vpA'));
+  $('lEn').setAttribute('aria-pressed',String(!gk));$('lEl').setAttribute('aria-pressed',String(gk));
+  setPick(pickMode);renderPins();buildEraButtons();buildGender();buildNames();setFoot();
+  $('shChips').dataset.key='';
+  render();renderTray();
+}
+function setLang(v){
+  LANG=v;
+  try{localStorage.setItem('ctl-lang',v);}catch(_){}
+  applyLang();
+}
+$('lEn').addEventListener('click',function(){setLang('en');});
+$('lEl').addEventListener('click',function(){setLang('el');});
+
+/* ---------- Controls: sit at the top, then collapse into a small tab while you scroll ---------- */
+var bar=$('bar'),slot=$('ctlSlot'),ov=$('barOv'),bb=$('barBody'),sent=$('sent'),barOpen=false,barStuck=false,openedAt=0;
+function setSheetTop(){document.documentElement.style.setProperty('--bt',barStuck?($('barTog').offsetHeight+10)+'px':'0px');}
+function setBar(open){barOpen=!!open&&barStuck;ov.hidden=!barOpen;$('barTog').setAttribute('aria-expanded',String(barOpen));if(barOpen)openedAt=window.scrollY;}
+function setStuck(st){
+  if(st===barStuck)return;
+  barStuck=st;
+  if(st){slot.style.minHeight=slot.offsetHeight+'px';ov.append(bb);bar.classList.add('on');}
+  else{slot.append(bb);slot.style.minHeight='';bar.classList.remove('on');}
+  setBar(false);setSheetTop();
+}
+function barCheck(){
+  if(barStuck&&barOpen&&Math.abs(window.scrollY-openedAt)>60&&!bar.contains(document.activeElement))setBar(false);
+}
+$('barTog').addEventListener('click',function(){setBar(!barOpen);});
+window.addEventListener('scroll',barCheck,{passive:true});
+window.addEventListener('resize',function(){setSheetTop();barCheck();});
+document.addEventListener('click',function(e){
+  var tg=e.target;
+  if(barStuck&&barOpen&&!bar.contains(tg))setBar(false);
+  if(sheet.hidden)return;
+  if(tg.closest&&tg.closest('.sheet,.hit,button,a,input,label,.bar,.cmpbtn,.helpwrap'))return;
+  closePanel();
+});
+barCheck();
+
+$('ownF').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=$('ownN').value.trim(),b=Math.round(Number($('ownB').value)),dv=$('ownD').value,d=dv===''?null:Math.round(Number(dv));
+  if(!n||!(b>=MIN&&b<=NOW)||(d!=null&&d<b))return;
+  var c={type:'c',name:n,b:b,d:d,ap:0,text:'',slug:'',short:n,g:'x',gr:null,own:true,slot:0,barEl:null};
+  comps.push(c);ownComps.push(c);comps.sort(function(x,y){return x.b-y.b;});
+  ['ownN','ownB','ownD'].forEach(function(id){$(id).value='';});
+  renderPins();$('shChips').dataset.key='';buildNames();
+  addComposer(c);scrollToYear(mid(c),false);
+});
+
+/* ---------- Suggestion box: prepares text to copy. Set SUGGEST_URL to a form link to show a Send button. ---------- */
+var SUGGEST_URL='';var W3KEY='0ec6be75-94e7-46f3-8941-0f8f9ed4dfdd';
+$('sugF').addEventListener('submit',function(e){
+  e.preventDefault();
+  var ty=$('sugTy'),t=['Request: '+ty.options[ty.selectedIndex].text,'Name: '+$('sugNi').value.trim(),'Years: '+$('sugYi').value.trim(),'Details: '+$('sugWi').value.trim()].join('\n');
+  var box=$('sugTxt');box.value=t;$('sugOut').hidden=false;
+  if(W3KEY){box.style.display='none';var nt=$('sugNote');nt.textContent=LANG==='el'?'Αποστολή…':'Sending…';
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:W3KEY,subject:'Composer Timeline suggestion',message:t})})
+    .then(function(r){return r.json();}).then(function(j){if(j&&j.success){nt.textContent=LANG==='el'?'Ευχαριστώ, η πρότασή σου στάλθηκε.':'Thank you, your suggestion has been sent.';$('sugWi').value='';}else throw 0;})
+    .catch(function(){nt.textContent=LANG==='el'?'Δεν στάλθηκε. Δοκίμασε ξανά.':'Could not send. Please try again.';});
+    return;}
+  var ok=function(){$('sugNote').textContent=L('sugDone');};
+  var fail=function(){box.focus();box.select();$('sugNote').textContent=L('sugSel');};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fail);else fail();}catch(_){fail();}
+  var a=$('sugLink');if(SUGGEST_URL){a.href=SUGGEST_URL;a.textContent=L('sugSend');a.hidden=false;}
+});
+
+/* ---------- Share link: the state travels in the address, no account or server ---------- */
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function dec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))));}
+function shareUrl(){
+  var o={l:LANG,c:sel.filter(function(c){return !c.fixed;}).map(function(c){return c.name;}),p:pins.map(function(p){return [p.y,p.name];}),o:ownComps.map(function(c){return [c.name,c.b,c.d];})};
+  var base='';try{base=location.href.split('#')[0];}catch(_){}
+  return base+'#s='+enc(o);
+}
+$('shareBtn').addEventListener('click',function(){
+  var u=shareUrl(),out=$('shareOut'),note=$('shareNote');
+  out.value=u;
+  var ok=function(){note.textContent=L('shareDone');note.hidden=false;out.hidden=true;};
+  var fail=function(){note.textContent=L('shareSel');note.hidden=false;out.hidden=false;out.focus();out.select();};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,fail);else fail();}catch(_){fail();}
+});
+function loadShared(){
+  var h='';try{h=location.hash;}catch(_){return;}
+  var m=/^#s=([A-Za-z0-9_-]+)$/.exec(h||'');if(!m)return;
+  var o;try{o=dec(m[1]);}catch(_){return;}
+  if(!o||typeof o!=='object')return;
+  if(o.l==='el'||o.l==='en')LANG=o.l;
+  (Array.isArray(o.o)?o.o:[]).slice(0,20).forEach(function(r){
+    if(!Array.isArray(r))return;
+    var n=String(r[0]||'').slice(0,60),b=Math.round(Number(r[1])),d=r[2]==null?null:Math.round(Number(r[2]));
+    if(!n||!(b>=MIN&&b<=NOW)||(d!=null&&!(d>=b&&d<=2100)))return;
+    var c={type:'c',name:n,b:b,d:d,ap:0,text:'',slug:'',short:n,g:'x',gr:null,own:true,slot:0,barEl:null};
+    comps.push(c);ownComps.push(c);
+  });
+  comps.sort(function(x,y){return x.b-y.b;});
+  (Array.isArray(o.p)?o.p:[]).slice(0,40).forEach(function(r){
+    if(!Array.isArray(r))return;
+    var y=Math.round(Number(r[0])),n=String(r[1]||'').slice(0,40);
+    if(!n||!(y>=MIN&&y<=PINMAX))return;
+    pins.push({type:'e',pin:true,y:y,name:n,text:'',slug:'',ap:false,gr:null});
+  });
+  rebuildEvents();
+  (Array.isArray(o.c)?o.c:[]).slice(0,MAXSEL).forEach(function(nme){
+    var c=comps.filter(function(x){return x.name===nme&&!x.fixed;})[0];
+    if(!c||isSel(c)||ucount()>=MAXSEL)return;
+    var used=sel.map(function(x){return x.slot;}),s=0;
+    while(used.indexOf(s)>-1)s++;
+    c.slot=s;sel.push(c);
+  });
+  var first=sel.filter(function(c){return !c.fixed;})[0];
+  if(first)trayOpen=true;
+  setTimeout(function(){if(first)scrollToYear(mid(first),false);else if(pins.length)scrollToYear(pins[0].y,false);},400);
+}
+loadShared();
+function closeNav(){var g=$('gctl'),b=$('navBtn');if(g&&g.classList.contains('open')){g.classList.remove('open');if(b)b.setAttribute('aria-expanded','false');}}
+document.addEventListener('click',function(e){if(!$('gctl').contains(e.target))closeNav();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var b=$('navBtn'),had=$('gctl').contains(document.activeElement);closeNav();if(had&&b)b.focus();}});
+(function(){
+  var w=$('helpWrap'),b=$('helpBtn');
+  function place(){var pp=$('helpPop'),vw=document.documentElement.clientWidth,pw=Math.min(340,vw-32),r=w.getBoundingClientRect();pp.style.width=pw+'px';pp.style.right='auto';pp.style.left=(Math.max(16,Math.min(r.right-pw,vw-16-pw))-r.left)+'px';}
+  function setH(o){if(o)place();w.classList.toggle('open',o);b.setAttribute('aria-expanded',String(o));}
+  b.addEventListener('click',function(e){e.stopPropagation();setH(e.pointerType==='mouse'?true:!w.classList.contains('open'));});
+  w.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')setH(true);});
+  w.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&!w.contains(document.activeElement))setH(false);});
+  w.addEventListener('focusout',function(e){if(!w.contains(e.relatedTarget))setH(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setH(false);});
+  document.addEventListener('click',function(e){if(!w.contains(e.target))setH(false);});
+})();
+$('lgEb').addEventListener('click',function(){
+  SHOWEV=!SHOWEV;this.setAttribute('aria-pressed',String(SHOWEV));
+  if(!SHOWEV&&detItem&&detItem.type==='e'&&!detItem.pin)detItem=null;
+  hoverItem=null;rebuildEvents();render();renderSheet();
+});
+
+/* Forms keep working even where the page is shown in a frame that blocks form submission. */
+function fireSubmit(f){f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}
+[['pinF','pinGo'],['ownF','ownGo'],['sugF','sugGo']].forEach(function(p){
+  var f=$(p[0]),b=$(p[1]);b.type='button';
+  b.addEventListener('click',function(){if(f.checkValidity())fireSubmit(f);else f.reportValidity();});
+});
+['pinF','ownF','sugF','sf'].forEach(function(id){
+  $(id).addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();var f=$(id);if(f.checkValidity())fireSubmit(f);else f.reportValidity();}});
+});
+/* ---------- Dial view: replaces the long vertical line ---------- */
+var dvMsg='',dvLo=0,dvHi=1,dvCx=null,dvReady=false,dy=1717,dsel=null,dvTouched=false,dvKey='',dvCL=[],dvEL=[],dvTL=[],dvR=null,dvEvOpen=true,dvBachOpen=true,dvFollow=false,dvLastW=null,dvRaf=0,dvDrag=false;
+var ECOL=['#5C5008','#1A8641','#4470C4','#43368E','#9856A7','#90272D','#AF5E01'];
+var dvZl=0,dvZh=0;
+var PAL=['#7DF9FF','#FF9EC4','#B6FF8A','#FFB86B','#D9A6FF','#FFE066'];
+var DT={
+ aliveIn:['Alive in ','Εν ζωή το '],one:[' composer',' συνθέτης'],many:[' composers',' συνθέτες'],
+ none:['No composers in our list in ','Κανένας συνθέτης στη λίστα για το '],nearest:['Nearest:','Πλησιέστεροι:'],
+ worldH:['World Events','Παγκόσμια γεγονότα'],worldN:['Nearest world event','Πλησιέστερο παγκόσμιο γεγονός'],
+ aged:['aged ',''],agedS:['',' ετών'],
+ m10:['10 years earlier','10 χρόνια νωρίτερα'],p10:['10 years later','10 χρόνια αργότερα'],
+ listen:['Listen to ','Άκου: '],lon:['Listen on','Άκου στο'],zin:['Zoom in','Μεγέθυνση'],zout:['Zoom out','Σμίκρυνση'],
+ mapA:['Year bar. Drag or use the arrow keys.','Μπάρα ετών. Σύρε ή χρησιμοποίησε τα βέλη.'],
+ hint:['Drag the bar on the right to travel through time','Σύρε τη μπάρα δεξιά για να ταξιδέψεις στον χρόνο'],
+ help:['Add composers to the comparison to see their lifespan on the bar.','Πρόσθεσε συνθέτες στη σύγκριση για να δεις τη διάρκεια της ζωής τους στη μπάρα.'],
+ same:['same year','την ίδια χρονιά'],yr1:[' year',' χρόνο'],yrN:[' years',' χρόνια'],earl:[' earlier',' νωρίτερα'],late:[' later',' αργότερα'],
+ died:['died ','πέθανε '],born:['born ','γεννήθηκε '],
+ cmpH:['Comparing','Σύγκριση'],cmpClear:['Clear','Καθαρισμός'],cmpAdd:['Add to comparison','Πρόσθεσε στη σύγκριση'],cmpRm:['Remove from comparison','Αφαίρεση από τη σύγκριση'],
+ full:['You can choose only up to 6 composers to compare at a time','Μπορείς να επιλέξεις μόνο έως 6 συνθέτες για σύγκριση κάθε φορά'],inCmp:['comparing','στη σύγκριση'],rmA:['Remove ','Αφαίρεση '],cmpHint:['Tap the chart to move the year.','Πάτησε στο διάγραμμα για να αλλάξεις έτος.']
+};
+function D(k){return DT[k][LANG==='el'?1:0];}
+function dvEsc(s){return String(s).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function dvMax(){var m=NOW;pins.forEach(function(p){if(p.y>m&&p.y<=2100)m=p.y;});return m;}
+function dvEra(y){for(var i=0;i<ERAS.length;i++)if(y<ERAS[i][1])return i;return ERAS.length-1;}
+function dvEnd(c){return c.d==null?NOW:c.d;}
+function dvCnt(n){return n+(n===1?D('one'):D('many'));}
+function dvRel(n,dir){if(n===0)return D('same');return n+(n===1?D('yr1'):D('yrN'))+(dir<0?D('earl'):D('late'));}
+function dvDef(c){var e=dvEnd(c),y=c.d==null?Math.min(NOW,c.b+50):Math.round(c.b+(e-c.b)*0.6);return Math.max(MIN,Math.min(dvMax(),y));}
+function dvDist(c,y){var e=dvEnd(c);return c.b>y?c.b-y:(e<y?y-e:0);}
+function dvLink(it){
+  if(it.pin||it.own)return null;
+  var gk=LANG==='el',base=gk?'https://el.wikipedia.org/wiki/':'https://en.wikipedia.org/wiki/';
+  if(!gk&&it.slug)return {h:base+encodeURI(it.slug),t:L('linkRead')};
+  if(gk&&GCONF[it.slug])return {h:base+encodeURI(GCONF[it.slug]),t:L('linkRead')};
+  return {h:base+'Special:Search?search='+encodeURIComponent(gk?nm(it):it.slug.replace(/_/g,' ')),t:L('linkSearch')};
+}
+function dvDet(it){
+  var lk=dvLink(it);
+  var cb='';
+  if(it.type==='c'){cb='<button type="button" class="dvcmpb" data-cmp="1">'+(isSel(it)?'\u2212 '+D('cmpRm'):'+ '+D('cmpAdd'))+'</button>'+(dvMsg?'<span class="dvmsg">'+dvEsc(dvMsg)+'</span>':'');}
+  return '<div class="dvdet"><p>'+dvEsc((it.pin||it.own)?L('pinText'):tx(it))+'</p>'+cb+(lk?'<a href="'+lk.h+'" target="_blank" rel="noopener noreferrer">'+dvEsc(lk.t)+'</a>':'')+'</div>';
+}
+var DVC={"Johann Sebastian Bach": "bach", "George Frideric Handel": "handel", "Claudio Monteverdi": "monteverdi", "Franz Schubert": "schubert", "Clara Schumann": "clara", "Ludwig van Beethoven": "beethoven", "Wolfgang Amadeus Mozart": "mozart", "Joseph Haydn": "haydn", "Josquin des Prez": "josquin", "Giovanni Pierluigi da Palestrina": "palestrina", "Robert Schumann": "rschumann", "Carl Philipp Emanuel Bach": "cpebach", "Scott Joplin": "joplin", "Arnold Schoenberg": "schoenberg", "Anton Webern": "webern", "Giuseppe Verdi": "verdi", "Amy Beach": "beach", "Francesco Landini": "landini", "Frédéric Chopin": "chopin"};
+function dvPlay(c){if(c.own||!DVC[c.name])return '';return '<button type="button" class="dvplay" data-clip="'+DVC[c.name]+'" aria-label="'+dvEsc(D('listen')+nm(c))+'" title="'+dvEsc(D('listen')+nm(c))+'"></button>';}
+var dvAud=null,dvAk='';
+function dvClip(btn){var k=btn.dataset.clip;
+  if(dvAud&&dvAk===k&&!dvAud.paused){try{dvAud.pause();}catch(x){}btn.classList.remove('on');return;}
+  if(dvAud&&dvAk===k&&dvAud.paused&&dvAud.currentTime>0&&!dvAud.ended){btn.classList.add('on');var q=dvAud.play();if(q&&q.catch)q.catch(function(){btn.classList.remove('on');});return;}
+  try{if(dvAud)dvAud.pause();}catch(x){}
+  document.querySelectorAll('#dvWrap .dvplay.on').forEach(function(n){n.classList.remove('on');});
+  dvAk=k;var au=new Audio('clips/'+k+'.mp3');dvAud=au;btn.classList.add('on');
+  au.addEventListener('ended',function(){btn.classList.remove('on');if(dvAud===au)dvAk='';});
+  var p=au.play();if(p&&p.catch)p.catch(function(){btn.classList.remove('on');if(dvAud===au)dvAk='';});}
+function dvRowC(c,i,note){
+  var sel=dsel===c;
+  var tag=(c.own?L('kindOwn'):'')+(isSel(c)?(c.own?' \u00b7 ':'')+D('inCmp'):'');
+  var sub=span(c)+(tag?' \u00b7 '+tag:'');
+  return '<li class="dvi'+(sel?' open':'')+'"><button type="button" class="dvrow" data-k="c" data-i="'+i+'" aria-expanded="'+sel+'"><span class="dvdot" style="background:'+(isSel(c)?PAL[c.slot%6]:ECOL[dvEra(c.b)])+'"></span><span class="rt"><span class="nm">'+dvEsc(nm(c))+'</span><span class="sb">'+dvEsc(sub)+'</span></span><span class="chev" aria-hidden="true"></span></button>'+dvPlay(c)+(sel?dvDet(c):'')+'</li>';
+}
+function dvRowE(e,i,note){
+  var sel=dsel===e,tag=e.pin?L('kindPin'):'';
+  var sub=(e.ap?L('c'):'')+e.y+(tag?' \u00b7 '+tag:'');
+  return '<li class="dvi ev'+(sel?' open':'')+'"><button type="button" class="dvrow" data-k="e" data-i="'+i+'" aria-expanded="'+sel+'"><span class="dvev" aria-hidden="true"></span><span class="rt"><span class="nm">'+dvEsc(nm(e))+'</span><span class="sb">'+dvEsc(sub)+'</span></span><span class="chev" aria-hidden="true"></span></button>'+(sel?dvDet(e):'')+'</li>';
+}
+function dvPop(){var o=document.getElementById('dvPop');if(o)return;o=document.createElement('div');o.id='dvPop';o.className='dvpopbg';o.innerHTML='<div class="dvpop" role="alertdialog" aria-live="assertive">'+dvEsc(D('full'))+'</div>';o.addEventListener('pointerdown',function(e){if(e.target.closest('.dvpop'))return;o.remove();});document.getElementById('dvWrap').appendChild(o);}
+function dvCmpToggle(c){
+  dvMsg='';
+  if(isSel(c)){sel.splice(sel.indexOf(c),1);return;}
+  if(ucount()>=MAXSEL){dvPop();return;}
+  var used=sel.map(function(x){return x.slot;}),s=0;while(used.indexOf(s)>-1)s++;
+  c.slot=s;sel.push(c);
+}
+function dvWin(DM){
+  var full=DM-MIN,lo=dvZl,hi=dvZh;
+  if(!(hi>lo)||hi-lo>=full-0.5){dvZl=MIN;dvZh=DM;return [MIN,DM];}
+  var sp=hi-lo;
+  if(lo<MIN){lo=MIN;hi=lo+sp;}if(hi>DM){hi=DM;lo=hi-sp;}
+  if(dy<lo||dy>hi){lo=dy-sp/2;hi=lo+sp;}
+  if(lo<MIN){lo=MIN;hi=lo+sp;}if(hi>DM){hi=DM;lo=hi-sp;}
+  dvZl=lo;dvZh=hi;return [lo,hi];
+}
+function dvPct(y,w){return (y-w[0])/(w[1]-w[0])*100;}
+function dvIsZ(DM){return dvZh-dvZl<DM-MIN-0.5;}
+function dvZoom(f,cy){
+  var DM=dvMax(),w=dvWin(DM),sp=w[1]-w[0],full=DM-MIN;
+  if(cy==null)cy=dy;
+  var ns=Math.max(24,Math.min(full,sp*f));
+  var r=(cy-w[0])/sp,lo=cy-r*ns;
+  dvZl=lo;dvZh=lo+ns;dvKey='';
+}
+function dvBuildStrip(DM,w){
+  var key=comps.length+'|'+GFILTER+'|'+DM+'|'+events.length+'|'+Math.round(w[0]*10)+'|'+Math.round(w[1]*10);
+  if(key===dvKey)return;dvKey=key;
+  var lo=w[0],hi=w[1],sp=hi-lo;
+  var cl=comps.filter(gOk),NB=160,B=sp/NB,cn=[],mx=1,i,k;
+  for(i=0;i<NB;i++){var yy=lo+i*B+B/2,n=0;for(k=0;k<cl.length;k++)if(cl[k].b<=yy&&dvEnd(cl[k])>=yy)n++;cn.push(n);if(n>mx)mx=n;}
+  var s='<div class="dvclip"><svg viewBox="0 0 100 '+NB+'" preserveAspectRatio="none" aria-hidden="true">';
+  for(i=0;i<NB;i++){if(!cn[i])continue;var wd=24+76*Math.sqrt(cn[i]/mx);s+='<rect x="0" y="'+i+'" width="'+wd.toFixed(1)+'" height="1.08" fill="rgba(255,255,255,.4)"/>';}
+  s+='</svg></div>';
+  var cnm={};comps.forEach(function(c){cnm[c.name]=1;});
+  events.forEach(function(e,ei){if(!e.pin&&cnm[e.name])return;if(e.y<lo||e.y>hi)return;s+='<span class="sev" data-i="'+ei+'" data-y="'+e.y+'" style="top:'+dvPct(e.y,w)+'%"></span>';});
+  s+='<div id="dvLanes"></div><div id="dvEvl"></div><span class="th" id="dvTh"></span>';
+  $('dvTrk').innerHTML=s;
+  var st=sp>800?200:sp>400?100:sp>200?50:sp>100?20:sp>50?10:5,lb='';
+  for(var v=Math.ceil(lo/st)*st;v<=hi;v+=st){var p=dvPct(v,w);if(p<2||p>98)continue;lb+='<span style="top:'+p+'%">'+v+'</span>';}
+  $('dvLab').innerHTML=lb;
+}
+function dvRender(){
+  if(!dvReady)return;
+  var DM=dvMax();
+  dy=Math.max(MIN,Math.min(DM,Math.round(dy)));
+  if(dsel&&((dsel.type==='c'&&comps.indexOf(dsel)<0)||(dsel.pin&&pins.indexOf(dsel)<0)))dsel=null;
+  var ei=dvEra(dy),col=ECOL[ei],rs=document.documentElement.style;
+  rs.setProperty('--bg',col);rs.setProperty('--panel','color-mix(in srgb,'+col+' 72%,#0b1020)');
+  $('dvY').textContent=dy;$('dvEra').textContent=eraL(ERAS[ei]);
+  $('dvHint').textContent=D('hint');$('hint').textContent=D('help');
+  $('dvM').setAttribute('aria-label',D('m10'));$('dvP').setAttribute('aria-label',D('p10'));
+  var W=dvWin(DM);dvLastW=W;dvBuildStrip(DM,W);
+  var zi=$('dvZin'),zo=$('dvZout');zi.setAttribute('aria-label',D('zin'));zo.setAttribute('aria-label',D('zout'));zi.disabled=(W[1]-W[0]<=24.5);zo.disabled=!dvIsZ(DM);
+  var al=alive(dy);
+  var trk=$('dvTrk');trk.setAttribute('aria-label',D('mapA'));trk.setAttribute('aria-valuemin',MIN);trk.setAttribute('aria-valuemax',DM);trk.setAttribute('aria-valuenow',dy);trk.setAttribute('aria-valuetext',dy+', '+eraL(ERAS[ei])+', '+dvCnt(al.length));
+  document.querySelectorAll('#dvTrk .sev').forEach(function(n){n.classList.toggle('on',!!(dsel&&dsel.type==='e'&&events[+n.dataset.i]===dsel));});
+  var th=$('dvTh');if(th)th.style.top=dvPct(dy,W)+'%';
+  $('dvGrid').style.setProperty('--ln',sel.length);$('dvStrip').style.setProperty('--ln',sel.length);
+  var lh='';
+  if(dsel&&dsel.type==='c'){var qa=Math.max(0,dvPct(dsel.b,W)),qh=Math.max(0.8,Math.min(100,dvPct(dvEnd(dsel),W))-qa);lh+='<span class="dvselband" style="top:'+qa+'%;height:'+qh+'%"></span>';}
+  sel.forEach(function(c,i){var a=Math.max(0,dvPct(c.b,W)),hh=Math.max(0.7,Math.min(100,dvPct(dvEnd(c),W))-a);if(a>=100||dvPct(dvEnd(c),W)<=0)return;
+    lh+='<span class="dvlane" style="left:'+(46+i*12)+'px;top:'+a+'%;height:'+hh+'%;background:'+PAL[c.slot%6]+'"></span>';});
+  $('dvLanes').innerHTML=lh;
+  var ch='';
+  sel.forEach(function(c,i){ch+='<span class="dvchip"><button type="button" class="cn" data-go="'+i+'"><i class="sw" style="background:'+PAL[c.slot%6]+'"></i>'+dvEsc(sh(c))+'</button><button type="button" class="cx" data-rm="'+i+'" aria-label="'+dvEsc(D('rmA')+nm(c))+'">\u00d7</button></span>';});
+  if(sel.length>1)ch+='<button type="button" class="dvclr" id="dvCmpClr">'+D('cmpClear')+'</button>';
+  $('dvChips').innerHTML=ch;
+  var h='';
+  dvCL=al;
+  if(al.length){
+    h+='<h2 class="dvh2">'+D('aliveIn')+dy+'<span class="cnt">'+dvCnt(al.length)+'</span>'+'</h2><ul class="dvl">'+al.map(function(c,i){return dvRowC(c,i);}).join('')+'</ul>';
+  }else{
+    var near=comps.filter(gOk).sort(function(a,b){return dvDist(a,dy)-dvDist(b,dy);}).slice(0,3);
+    dvCL=near;
+    h+='<h2 class="dvh2">'+D('none')+dy+'</h2><p class="dvnote">'+D('nearest')+'</p><ul class="dvl">'+near.map(function(c,i){
+      return dvRowC(c,i);}).join('')+'</ul>';
+  }
+  var cnm={};comps.forEach(function(c){cnm[c.name]=1;});
+  var ev=events.filter(function(e){return e.pin||!cnm[e.name];});
+  var inr=(dsel&&dsel.type==='e'&&ev.indexOf(dsel)>-1)?[dsel]:[];
+  dvTL=inr;
+  dvEL=[];
+  var rs2=$('dvRes'),gt=$('dvGrid').getBoundingClientRect().top+window.pageYOffset;
+  rs2.style.minHeight=Math.max(0,Math.min(rs2.getBoundingClientRect().height,window.pageYOffset+window.innerHeight-gt))+'px';
+  rs2.innerHTML=h;
+  dvFit();dvTags(W);
+  if(dvFollow){dvFollow=false;
+    var vt=$('dvDial').offsetHeight+10,f1=rs2.firstElementChild,l1=rs2.lastElementChild;
+    if(f1&&l1){var tp=f1.getBoundingClientRect().top,bt=l1.getBoundingClientRect().bottom;
+      if(tp<vt-1){var se=document.scrollingElement||document.documentElement;se.scrollTop=se.scrollTop+(tp-vt);}}
+  }
+}
+function dvTags(W){
+  var L0=$('dvEvl'),t=$('dvTrk');if(!L0||!t)return;
+  var hh=t.getBoundingClientRect().height;if(!hh)return;
+  var s='<svg class="dvcon" width="64" height="'+hh+'" aria-hidden="true">',tg='';
+  function one(o){
+    var top=(o.ty-10).toFixed(1);
+    if(!o.open){tg+='<button type="button" class="dvtri'+(o.b?' b':'')+'" data-t="'+(o.b?'b':'e')+'" style="top:'+top+'px" aria-label="'+dvEsc(nm(o.e))+'"></button>';return;}
+    s+=o.b?'<path class="cp" d="M0 '+o.ty.toFixed(1)+' L8 '+o.ty.toFixed(1)+' L8 '+o.cy.toFixed(1)+' L57 '+o.cy.toFixed(1)+'" />':'<path d="M57 '+o.cy.toFixed(1)+' L40 '+o.cy.toFixed(1)+' L28 '+o.ty.toFixed(1)+' L2 '+o.ty.toFixed(1)+'" />';
+    tg+='<button type="button" class="dvtag'+(o.b?' cp':' on')+'" data-t="'+(o.b?'b':'e')+'" style="top:'+top+'px" title="'+dvEsc(nm(o.e))+'">'+dvEsc(o.b?sh(o.e):nm(o.e))+' \u00b7 '+(o.b?life(o.e):(o.e.ap?L('c'):'')+o.e.y)+'</button>';
+  }
+  if(dsel&&dsel.type==='e'&&dsel.y>=W[0]&&dsel.y<=W[1]){var cy=dvPct(dsel.y,W)/100*hh;one({e:dsel,cy:cy,ty:Math.max(10,Math.min(hh-10,cy)),open:dvEvOpen,b:false});}
+  if(!dvTouched&&dvStart&&dvStart.b<=dy&&dvEnd(dvStart)>=dy){one({e:dvStart,cy:dvPct(dy,W)/100*hh,ty:34,open:dvBachOpen,b:true});}
+  L0.innerHTML=s+'</svg>'+tg;
+}
+function dvFit(){
+  var g=$('dvGrid'),s=$('dvStrip'),d=$('dvDial');if(!g||!s||!d)return;
+  var dh=d.offsetHeight;document.documentElement.style.setProperty('--dvh',dh+'px');
+  var top=Math.max(g.getBoundingClientRect().top,dh+10);
+  var nh=Math.max(220,Math.min(660,window.innerHeight-top-12-40));if(parseInt(s.style.height,10)!==nh){s.style.height=nh+'px';if(dvReady&&dvLastW)dvTags(dvLastW);}
+}
+function render(){dvRender();}
+function dvHush(){if(!dvTouched){dvTouched=true;$('dvHint').classList.add('gone');}}
+function dvSetYear(v,user){
+  dy=Math.max(MIN,Math.min(dvMax(),Math.round(v)));
+  if(dsel&&dsel.type==='c'&&!(dsel.b<=dy&&dvEnd(dsel)>=dy))dsel=null;
+  if(dsel&&dsel.type==='e')dsel=null;
+  if(user){dvHush();dvFollow=true;}
+}
+function dvLater(){if(dvRaf)return;dvRaf=requestAnimationFrame(function(){dvRaf=0;dvRender();});}
+function dvYearAt(e){var r=(dvDrag&&dvR)?dvR:$('dvTrk').getBoundingClientRect(),f=(e.clientY-r.top)/r.height,w=dvWin(dvMax());return w[0]+Math.max(0,Math.min(1,f))*(w[1]-w[0]);}
+function dvReveal(){var o=document.querySelector('#dvRes .dvi.open');if(o)o.scrollIntoView({block:'nearest',behavior:'smooth'});}
+(function(){
+  var t=$('dvTrk');
+  var ptr={},pd0=0,pz0=0,lastTap=0,lastY=0;
+  function pn(){return Object.keys(ptr).length;}
+  function pdist(){var k=Object.keys(ptr);return Math.abs(ptr[k[0]]-ptr[k[1]]);}
+  t.addEventListener('pointerdown',function(e){
+    ptr[e.pointerId]=e.clientY;try{t.setPointerCapture(e.pointerId);}catch(x){}
+    if(pn()===2){dvDrag=false;pd0=pdist()||1;pz0=dvZh-dvZl;e.preventDefault();return;}
+    var yy=dvYearAt(e);
+    dvR=$('dvTrk').getBoundingClientRect();dvR={top:dvR.top,height:dvR.height};dvDrag=true;dvSetYear(yy,true);dvLater();e.preventDefault();});
+  t.addEventListener('pointermove',function(e){
+    if(!(e.pointerId in ptr))return;ptr[e.pointerId]=e.clientY;
+    if(pn()===2){var k=Object.keys(ptr),mid=(ptr[k[0]]+ptr[k[1]])/2,r=t.getBoundingClientRect(),w=dvWin(dvMax()),cy=w[0]+Math.max(0,Math.min(1,(mid-r.top)/r.height))*(w[1]-w[0]);
+      var full=dvMax()-MIN,ns=Math.max(24,Math.min(full,pz0*pd0/(pdist()||1))),cur=dvZh-dvZl;dvZoom(ns/cur,cy);dvHush();dvLater();return;}
+    if(!dvDrag)return;dvSetYear(dvYearAt(e),true);dvLater();});
+  function pend(e){delete ptr[e.pointerId];if(pn()<2)pd0=0;if(pn()===0)dvDrag=false;}
+  t.addEventListener('pointerup',pend);
+  t.addEventListener('pointercancel',pend);
+  t.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();dvZoom(e.deltaY<0?0.8:1.25,dvYearAt(e));dvHush();dvRender();},{passive:false});
+  $('dvZin').addEventListener('click',function(){dvZoom(0.5);dvHush();dvRender();});
+  $('dvZout').addEventListener('click',function(){dvZoom(2);dvHush();dvRender();});
+  t.addEventListener('keydown',function(e){
+    var d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1,PageUp:-10,PageDown:10,Home:-9999,End:9999}[e.key];
+    if(d==null)return;e.preventDefault();dvSetYear(dy+d,true);dvRender();
+  });
+  var yi=$('dvYin'),yd=$('dvY');
+  function yClose(commit){
+    if(yi.hidden)return;
+    var v=parseInt(yi.value,10);yi.hidden=true;yd.style.display='';
+    if(commit&&!isNaN(v)){dvSetYear(v,true);dvRender();}
+  }
+  yd.addEventListener('click',function(){
+    var coarse=false;try{coarse=window.matchMedia('(pointer:coarse)').matches;}catch(x){}
+    if(!coarse)return;
+    yi.value=String(dy);yd.style.display='none';yi.hidden=false;yi.focus();try{yi.select();}catch(x){}
+  });
+  yi.addEventListener('input',function(){yi.value=yi.value.replace(/\D/g,'').slice(0,4);});
+  yi.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();yi.blur();}else if(e.key==='Escape'){yi.value='';yi.blur();}});
+  yi.addEventListener('blur',function(){yClose(yi.value!=='');});
+  $('dvM').addEventListener('click',function(){dvSetYear(dy-10,true);dvRender();});
+  $('dvP').addEventListener('click',function(){dvSetYear(dy+10,true);dvRender();});
+  function dvAct(e){
+    var t=e.target;
+    var cm=t.closest('[data-cmp]');if(cm&&dsel&&dsel.type==='c'){dvCmpToggle(dsel);dvRender();return;}
+    var rm=t.closest('[data-rm]');if(rm){var rc=sel[+rm.dataset.rm];if(rc){dvMsg='';sel.splice(+rm.dataset.rm,1);}dvRender();return;}
+    if(t.closest('#dvCmpClr')){dvMsg='';sel=[];dvRender();return;}
+    var go=t.closest('[data-go]');if(go){var gc=sel[+go.dataset.go];if(gc){dsel=gc;dy=Math.max(gc.b,Math.min(dvEnd(gc),dy));dvMsg='';dvHush();dvRender();dvReveal();}return;}
+    var b=t.closest('.dvrow');if(!b)return;dvMsg='';
+    var it=(b.dataset.k==='c'?dvCL:dvEL)[+b.dataset.i];if(!it)return;
+    if(it.type==='c'&&!(it.b<=dy&&dvEnd(it)>=dy))dy=Math.max(it.b,Math.min(dvEnd(it),dy));
+    dsel=(dsel===it)?null:it;dvHush();dvRender();dvReveal();
+  }
+  t.addEventListener('pointerdown',function(e){if(e.target.closest&&e.target.closest('.dvtag,.dvtri,.sev'))e.stopImmediatePropagation();},true);
+  t.addEventListener('click',function(e){
+    var sv=e.target.closest('.sev');
+    if(sv){var ev0=events[+sv.dataset.i];if(!ev0)return;dvMsg='';
+      if(dsel===ev0){if(!dvEvOpen)dvEvOpen=true;else dsel=null;}
+      else{dsel=ev0;dvEvOpen=true;dy=Math.max(MIN,Math.min(dvMax(),ev0.y));dvHush();}
+      dvRender();return;}
+    var tri=e.target.closest('.dvtri');
+    if(tri){if(tri.dataset.t==='b')dvBachOpen=true;else dvEvOpen=true;dvTags(dvLastW);return;}
+    var tg=e.target.closest('.dvtag');if(!tg)return;
+    if(tg.dataset.t==='b'){dsel=(dsel===dvStart)?null:dvStart;dvMsg='';dvRender();if(dsel)dvReveal();return;}
+    dsel=null;dvRender();
+  });
+  document.addEventListener('pointerdown',function(e){
+    if(e.target.closest&&e.target.closest('.dvtag,.dvtri,.sev'))return;
+    if(dvEvOpen||dvBachOpen){dvEvOpen=false;dvBachOpen=false;if(dvLastW)dvTags(dvLastW);}
+  },true);
+  $('dvRes').addEventListener('click',function(e){var pb=e.target.closest('.dvplay');if(pb){dvClip(pb);return;}dvAct(e);});
+  $('dvChips').addEventListener('click',dvAct);
+  var sr=0;
+  window.addEventListener('scroll',function(){if(sr)return;sr=requestAnimationFrame(function(){sr=0;dvFit();});},{passive:true});
+  window.addEventListener('resize',dvFit);
+})();
+(function(){var sw=$('sugWi');if(!sw)return;sw.addEventListener('focus',function(){sw.placeholder='';});sw.addEventListener('blur',function(){if(!sw.value)sw.placeholder=L('sugPh');});})();
+var dvStart=comps.filter(function(c){return c.name==='Johann Sebastian Bach';})[0];
+dy=1717;
+dvReady=true;
+
+var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(render,150);});
+applyLang();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){render();});
+})();
+</script>
+
+
+
+<script>
+(function(){
+var D=[["blend","Gatsby Mid-century","A softer blue header and footer with mid-century type and the Playground colours for the eras and selected composers."]];
+var root=document.documentElement,box=document.getElementById('stl'),cur='blend';
+try{var s=localStorage.getItem('ctl-style');if(s&&D.some(function(d){return d[0]===s;}))cur=s;}catch(e){}
+var m=/^#style-(\w+)$/.exec(location.hash||'');if(m&&D.some(function(d){return d[0]===m[1];}))cur=m[1];
+root.setAttribute('data-ds',cur);
+var lab=document.createElement('span');lab.className='t';lab.textContent='Style';box.append(lab);
+var note=document.createElement('p');
+D.forEach(function(d){var b=document.createElement('button');b.type='button';b.textContent=d[1];b.dataset.k=d[0];b.addEventListener('click',function(){set(d[0]);});box.append(b);});
+box.append(note);
+function set(k){cur=k;root.setAttribute('data-ds',k);
+ try{localStorage.setItem('ctl-style',k);}catch(e){}
+ try{history.replaceState(null,'','#style-'+k);}catch(e){}
+ [].forEach.call(box.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.k===k));});
+ note.textContent=D.filter(function(d){return d[0]===k;})[0][2];
+ setTimeout(function(){window.dispatchEvent(new Event('resize'));},500);}
+set(cur);box.hidden=true;
+})();
+</script>
+
+</body></html>
