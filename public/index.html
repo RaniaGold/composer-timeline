@@ -525,6 +525,11 @@ html,body{overflow-anchor:none}
 
 #sugGo{display:inline-block;margin-top:14px;padding:11px 26px;font:600 15px var(--body);color:var(--bg);background:var(--fg);border:0;border-radius:2px;cursor:pointer}
 #sugOut{margin-top:10px}
+
+#dvWrap .dvpan{display:block;width:100%;height:26px;margin:0 0 6px;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.14);cursor:ns-resize;touch-action:none;position:relative}
+#dvWrap .dvpan:hover{background:rgba(255,255,255,.26)}
+#dvWrap .dvpan::before{content:"";position:absolute;inset:4px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 2v14M8 5.5 12 2l4 3.5M8 12.5 12 16l4-3.5'/%3E%3C/svg%3E") center/auto 100% no-repeat}
+#dvWrap .dvpan::after{content:"";position:absolute;inset:-8px 0}
 </style>
 
 <div class="wrap stl" id="stl" role="group" aria-label="Style options"></div>
@@ -593,7 +598,7 @@ html,body{overflow-anchor:none}
 </div>
 <div class="wrap dvgrid" id="dvGrid">
   <div class="dvres" id="dvRes" aria-live="polite"></div>
-  <div class="dvsw"><div class="dvzoom"><button type="button" class="dvzb" id="dvZout">−</button><button type="button" class="dvzb" id="dvZin">+</button></div><div class="dvstrip" id="dvStrip"><div class="dvlab" id="dvLab" aria-hidden="true"></div><div class="dvtrk" id="dvTrk" role="slider" tabindex="0" aria-orientation="vertical"></div></div></div>
+  <div class="dvsw"><div class="dvzoom"><button type="button" class="dvzb" id="dvZout">−</button><button type="button" class="dvzb" id="dvZin">+</button></div><button type="button" class="dvpan" id="dvPan" aria-label="Slide the bar up or down" title="Drag up or down to slide the bar"></button><div class="dvstrip" id="dvStrip"><div class="dvlab" id="dvLab" aria-hidden="true"></div><div class="dvtrk" id="dvTrk" role="slider" tabindex="0" aria-orientation="vertical"></div></div></div>
 </div>
 <div class="dvfade" aria-hidden="true"></div>
 <div class="dvgap" aria-hidden="true"></div>
@@ -1727,7 +1732,12 @@ function dvCmpToggle(c){
   var used=sel.map(function(x){return x.slot;}),s=0;while(used.indexOf(s)>-1)s++;
   c.slot=s;sel.push(c);
 }
-function dvWin(DM){
+var dvPn=0;
+function dvWin(DM){var w=dvWin0(DM),sp=w[1]-w[0],mg=sp*0.05;
+  var mx=Math.max(0,dy-w[0]-mg),mn=Math.min(0,dy-w[1]+mg);
+  if(dvPn>mx)dvPn=mx;if(dvPn<mn)dvPn=mn;
+  return [w[0]+dvPn,w[1]+dvPn];}
+function dvWin0(DM){
   var full=DM-MIN,lo=dvZl,hi=dvZh;
   if(!(hi>lo)||hi-lo>=full-0.5){dvZl=MIN;dvZh=DM;return [MIN,DM];}
   var sp=hi-lo;
@@ -1743,7 +1753,7 @@ function dvZoom(f,cy){
   if(cy==null)cy=dy;
   var ns=Math.max(24,Math.min(full,sp*f));
   var r=(cy-w[0])/sp,lo=cy-r*ns;
-  dvZl=lo;dvZh=lo+ns;dvKey='';
+  dvZl=lo-dvPn;dvZh=lo+ns-dvPn;dvKey='';
 }
 function dvBuildStrip(DM,w){
   var key=comps.length+'|'+GFILTER+'|'+DM+'|'+events.length+'|'+Math.round(w[0]*10)+'|'+Math.round(w[1]*10);
@@ -1831,7 +1841,7 @@ function dvFit(){
   var g=$('dvGrid'),s=$('dvStrip'),d=$('dvDial');if(!g||!s||!d)return;
   var dh=d.offsetHeight;document.documentElement.style.setProperty('--dvh',dh+'px');
   var top=Math.max(g.getBoundingClientRect().top,dh+10);
-  var nh=Math.max(220,Math.min(660,window.innerHeight-top-12-40));if(parseInt(s.style.height,10)!==nh){s.style.height=nh+'px';if(dvReady&&dvLastW)dvTags(dvLastW);}
+  var nh=Math.max(220,Math.min(660,window.innerHeight-top-12-72));if(parseInt(s.style.height,10)!==nh){s.style.height=nh+'px';if(dvReady&&dvLastW)dvTags(dvLastW);}
 }
 function render(){dvRender();}
 function dvHush(){if(!dvTouched){dvTouched=true;$('dvHint').classList.add('gone');}}
@@ -1853,12 +1863,12 @@ function dvReveal(){var o=document.querySelector('#dvRes .dvi.open');if(o)o.scro
     ptr[e.pointerId]=e.clientY;try{t.setPointerCapture(e.pointerId);}catch(x){}
     if(pn()===2){dvDrag=false;pd0=pdist()||1;pz0=dvZh-dvZl;e.preventDefault();return;}
     var yy=dvYearAt(e);
-    dvR=$('dvTrk').getBoundingClientRect();dvR={top:dvR.top,height:dvR.height};dvDrag=true;dvSetYear(yy,true);dvLater();e.preventDefault();});
+    dvR=$('dvTrk').getBoundingClientRect();dvR={top:dvR.top,height:dvR.height};dvDrag=true;dvFy=e.clientY;dvSetYear(yy,true);dvLater();dvEdgeGo();e.preventDefault();});
   t.addEventListener('pointermove',function(e){
     if(!(e.pointerId in ptr))return;ptr[e.pointerId]=e.clientY;
     if(pn()===2){var k=Object.keys(ptr),mid=(ptr[k[0]]+ptr[k[1]])/2,r=t.getBoundingClientRect(),w=dvWin(dvMax()),cy=w[0]+Math.max(0,Math.min(1,(mid-r.top)/r.height))*(w[1]-w[0]);
       var full=dvMax()-MIN,ns=Math.max(24,Math.min(full,pz0*pd0/(pdist()||1))),cur=dvZh-dvZl;dvZoom(ns/cur,cy);dvHush();dvLater();return;}
-    if(!dvDrag)return;dvSetYear(dvYearAt(e),true);dvLater();});
+    if(!dvDrag)return;dvFy=e.clientY;dvSetYear(dvYearAt(e),true);dvLater();});
   function pend(e){delete ptr[e.pointerId];if(pn()<2)pd0=0;if(pn()===0)dvDrag=false;}
   t.addEventListener('pointerup',pend);
   t.addEventListener('pointercancel',pend);
@@ -1920,6 +1930,29 @@ function dvReveal(){var o=document.querySelector('#dvRes .dvi.open');if(o)o.scro
   window.addEventListener('resize',dvFit);
 })();
 (function(){var sw=$('sugWi');if(!sw)return;sw.addEventListener('focus',function(){sw.placeholder='';});sw.addEventListener('blur',function(){if(!sw.value)sw.placeholder=L('sugPh');});})();
+var dvFy=0,dvEdgeRaf=0,dvEdgeT=0;
+function dvEdgeGo(){if(dvEdgeRaf)return;dvEdgeT=0;dvEdgeRaf=requestAnimationFrame(dvEdgeStep);}
+function dvEdgeStep(ts){
+  dvEdgeRaf=0;if(!dvDrag||!dvR)return;
+  var dt=dvEdgeT?Math.min(0.05,(ts-dvEdgeT)/1000):0;dvEdgeT=ts;
+  var DM=dvMax();
+  if(dt&&dvIsZ(DM)){
+    var f=(dvFy-dvR.top)/dvR.height,k=0,Z=0.14;
+    if(f<Z)k=-Math.min(1,(Z-f)/Z);else if(f>1-Z)k=Math.min(1,(f-(1-Z))/Z);
+    if(k){
+      var sp=dvZh-dvZl,nl=Math.max(MIN,Math.min(DM-sp,dvZl+k*sp*0.7*dt));
+      if(nl!==dvZl){dvZl=nl;dvZh=nl+sp;dvSetYear(nl+dvPn+Math.max(0,Math.min(1,f))*sp,true);dvKey='';dvRender();}
+    }
+  }
+  dvEdgeRaf=requestAnimationFrame(dvEdgeStep);
+}
+(function(){var g=$('dvPan');if(!g)return;var y0=0,p0=0,on=false,lt=0;
+  g.addEventListener('pointerdown',function(e){on=true;y0=e.clientY;p0=dvPn;try{g.setPointerCapture(e.pointerId);}catch(x){}e.preventDefault();e.stopPropagation();});
+  g.addEventListener('pointermove',function(e){if(!on)return;var h=$('dvTrk').getBoundingClientRect().height||1,w=dvLastW||[MIN,dvMax()],sp=w[1]-w[0];dvPn=p0+sp*(y0-e.clientY)/h;dvKey='';dvHush();dvRender();});
+  function end(){on=false;}
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('dblclick',function(){dvPn=0;dvKey='';dvRender();});
+})();
 var dvStart=comps.filter(function(c){return c.name==='Johann Sebastian Bach';})[0];
 dy=1717;
 dvReady=true;
